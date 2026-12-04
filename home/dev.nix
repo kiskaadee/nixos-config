@@ -85,6 +85,28 @@ let
       mainProgram = "gt";
     };
   };
+
+  vite-plus = pkgs.stdenv.mkDerivation rec {
+    pname = "vite-plus";
+    version = "1.9.0";
+
+    src = pkgs.fetchurl {
+      url = "https://registry.npmjs.org/@voidzero-dev/vite-plus-cli-linux-x64-musl/-/vite-plus-cli-linux-x64-musl-${version}.tgz";
+      hash = "sha512-JSMyvdQVVh5p8b7x0prY6bXpdHnfOGapfbRAe0CNdQu+cRLilObZ1bDrQ4GJR2p9B9imJuJItnoKQQEFC4L42Q==";
+    };
+
+    installPhase = ''
+      install -Dm755 vp $out/bin/vp
+    '';
+
+    meta = with pkgs.lib; {
+      description = "The Unified Toolchain for the Web (vp CLI)";
+      homepage = "https://viteplus.dev/guide";
+      license = licenses.mit;
+      platforms = [ "x86_64-linux" ];
+      mainProgram = "vp";
+    };
+  };
 in
 {
   # Neovim CLI & IDE Editor Configuration
@@ -163,6 +185,7 @@ in
     # Node.js, Web & Formatter Tooling
     nodejs
     prettier
+    vite-plus
 
     # Language Servers, Linters & Diagnostics (Zed, Neovim, General)
     nil
