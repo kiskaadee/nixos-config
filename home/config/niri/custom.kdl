@@ -59,3 +59,12 @@ binds {
         spawn "bash" "-c" "niri msg action load-config-file && notify-send -a 'Niri' 'Configuration' 'Niri config reloaded successfully'";
     }
 }
+
+// -----------------------------------------------------
+// Layout Overrides (Takes precedence over dms/layout.kdl)
+// -----------------------------------------------------
+layout {
+    focus-ring {
+        width 4
+    }
+}

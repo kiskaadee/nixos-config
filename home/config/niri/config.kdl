@@ -232,12 +232,6 @@ animations {
 // Find more information on the wiki:
 // https://github.com/YaLTeR/niri/wiki/Configuration:-Window-Rules
 
-// Dim unfocused windows slightly for depth and focus awareness
-window-rule {
-    match is-focused=false
-    opacity 0.95
-}
-
 // Work around WezTerm's initial configure bug
 // by setting an empty default-column-width.
 window-rule {
