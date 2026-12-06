@@ -91,9 +91,12 @@ let
     version = "1.9.0";
 
     src = pkgs.fetchurl {
-      url = "https://registry.npmjs.org/@voidzero-dev/vite-plus-cli-linux-x64-musl/-/vite-plus-cli-linux-x64-musl-${version}.tgz";
-      hash = "sha512-JSMyvdQVVh5p8b7x0prY6bXpdHnfOGapfbRAe0CNdQu+cRLilObZ1bDrQ4GJR2p9B9imJuJItnoKQQEFC4L42Q==";
+      url = "https://registry.npmjs.org/@voidzero-dev/vite-plus-cli-linux-x64-gnu/-/vite-plus-cli-linux-x64-gnu-${version}.tgz";
+      hash = "sha256-rvTJ8q/z9FrSFfcoYCiGfz2XH5lGJjSuMhvo0oTt7gk=";
     };
+
+    nativeBuildInputs = [ pkgs.autoPatchelfHook ];
+    buildInputs = [ pkgs.stdenv.cc.cc.lib ];
 
     installPhase = ''
       install -Dm755 vp $out/bin/vp
