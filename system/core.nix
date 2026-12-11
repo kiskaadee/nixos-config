@@ -11,19 +11,6 @@
   # Allow installation of unfree packages
   nixpkgs.config.allowUnfree = true;
 
-  # Upstream fixes & package hash corrections
-  nixpkgs.overlays = [
-    (final: prev: {
-      # Temporary upstream fix: AnyDesk vendor re-released 8.1.0 tarball in-place
-      anydesk = prev.anydesk.overrideAttrs (old: {
-        src = prev.fetchurl {
-          inherit (old.src) url;
-          hash = "sha256-zS5P2eyTHZY7cBW8mQ2Q6M0lXcx9VZZTtpG3Bb6u7IQ=";
-        };
-      });
-    })
-  ];
-
   # EFI bootloader configuration
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
