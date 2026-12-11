@@ -1,7 +1,7 @@
 # 🐚 User Shell, Terminal Multiplexing & Git Environment
 # Bash aliases, modular shell scripts, Git, Delta, Gh, Direnv, SSH client, Tmux, Starship, and Fastfetch.
 
-{ inputs, pkgs, ... }:
+{ inputs, lib, pkgs, hostName ? "laptop", ... }:
 
 let
   # Hermetic packaging for project-driven persistent terminal workspaces
@@ -166,21 +166,6 @@ in
           User = "kiskaadee";
           Port = 22;
         };
-        server-local = {
-          User = "operator";
-          HostName = "192.168.1.36";
-          Port = 22;
-        };
-        server-remote = {
-          User = "operator";
-          HostName = "roadtotech.me";
-          Port = 2222;
-        };
-        "gitea.roadtotech.me" = {
-          HostName = "gitea.roadtotech.me";
-          Port = 2223;
-          User = "git";
-        };
         "webos-tv" = {
           HostName = "192.168.1.11";
           User = "prisoner";
@@ -202,6 +187,22 @@ in
           Port = 8022;
           IdentityFile = "~/.ssh/id_ed25519";
           IdentitiesOnly = true;
+        };
+      } // lib.optionalAttrs (hostName != "desktop") {
+        server-local = {
+          User = "operator";
+          HostName = "192.168.1.36";
+          Port = 22;
+        };
+        server-remote = {
+          User = "operator";
+          HostName = "roadtotech.me";
+          Port = 2222;
+        };
+        "gitea.roadtotech.me" = {
+          HostName = "gitea.roadtotech.me";
+          Port = 2223;
+          User = "git";
         };
       };
     };

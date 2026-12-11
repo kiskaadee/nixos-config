@@ -151,7 +151,32 @@
             # ~/.ssh/config is kept as a user-owned regular file (see the
             # de-symlink workaround), so HM hits an occupied .backup path.
             home-manager.overwriteBackup = true;
-            home-manager.extraSpecialArgs = { inherit inputs; };
+            home-manager.extraSpecialArgs = { inherit inputs; hostName = "laptop"; };
+            home-manager.users.kiskaadee = {
+              imports = [
+                ./home
+                inputs.danksearch.homeModules.default
+              ];
+            };
+          }
+        ];
+      };
+
+      # 🖥️ DESKTOP HOST (Main Workstation — AMD Radeon 780M + LVM)
+      desktop = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        specialArgs = { inherit inputs; };
+        modules = [
+          ./system/hosts/desktop
+          inputs.dank-greeter.nixosModules.default
+          inputs.dankcalendar.nixosModules.default
+
+          home-manager.nixosModules.home-manager {
+            home-manager.useGlobalPkgs = true;
+            home-manager.useUserPackages = true;
+            home-manager.backupFileExtension = "backup";
+            home-manager.overwriteBackup = true;
+            home-manager.extraSpecialArgs = { inherit inputs; hostName = "desktop"; };
             home-manager.users.kiskaadee = {
               imports = [
                 ./home
