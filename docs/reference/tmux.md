@@ -8,8 +8,7 @@ This reference covers the operational controls, keybindings, and workflows for p
 
 | Shortcut | Action | Semantics |
 | :--- | :--- | :--- |
-| `Mod+Return` | **Alacritty Shell** | Opens a standard shell immediately. Ephemeral, isolated, non-persistent. |
-| `Mod+T` | **Workspace Selector** | Opens Alacritty running the interactive sessionizer (`ts`). Exiting `fzf` with `Esc` closes the window cleanly. |
+| `Mod+Return` | **Alacritty Shell** | Opens a standard shell immediately. Run `ts` inside to attach/switch to persistent tmux workspaces. |
 
 ---
 
@@ -77,16 +76,18 @@ The sessionizer automatically indexes workspaces from:
 - **Mouse Support**: Enabled for scrolling, pane selection, and resizing.
 
 ### Smart Neovim / Tmux Navigation (No Prefix Required)
-Navigate between Neovim splits and Tmux panes seamlessly using `Ctrl+h/j/k/l`:
+Navigate between Neovim splits and Tmux panes seamlessly using `Alt+Arrows` (freeing `Ctrl+L` for screen clear and `Ctrl+Left/Right` for word jumps):
 
 | Shortcut | Action |
 | :--- | :--- |
-| `Ctrl+h` | Move to left pane / Neovim split. |
-| `Ctrl+j` | Move to down pane / Neovim split. |
-| `Ctrl+k` | Move to up pane / Neovim split. |
-| `Ctrl+l` | Move to right pane / Neovim split. |
+| `Alt+Left` | Move to left pane / Neovim split. |
+| `Alt+Down` | Move to down pane / Neovim split. |
+| `Alt+Up` | Move to up pane / Neovim split. |
+| `Alt+Right` | Move to right pane / Neovim split. |
+| `Alt+Shift+Left` | Switch to previous tmux window. |
+| `Alt+Shift+Right` | Switch to next tmux window. |
 
-*(Fallback navigation using prefix: `Ctrl+Space h/j/k/l`)*
+*(Fallback navigation using prefix: `Ctrl+Space Left/Down/Up/Right`)*
 
 ### Pane Management (Prefix: `Ctrl+Space`)
 | Shortcut | Action |
@@ -113,7 +114,7 @@ Navigate between Neovim splits and Tmux panes seamlessly using `Ctrl+h/j/k/l`:
 | `Ctrl+Space Escape` | Enter copy mode. |
 | `v` | Begin text selection (in copy mode). |
 | `Ctrl+v` | Toggle rectangle / block selection. |
-| `y` | Copy selection to system clipboard (via OSC 52) and exit copy mode. |
+| `y` | Copy selection to Wayland clipboard via `wl-copy` (with OSC 52 fallback over SSH) and exit copy mode. |
 
 ---
 

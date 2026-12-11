@@ -53,7 +53,7 @@ vim.keymap.set('n', '<M-BS>',    'db', { desc = 'Delete word backward' })
 vim.keymap.set('n', '<M-BSpace>', 'db', { desc = 'Delete word backward' })
 
 -- =============================================================================
--- Window / Tmux Seamless Navigation (Ctrl-h/j/k/l)
+-- Window / Tmux Seamless Navigation (Alt + Arrows)
 -- =============================================================================
 
 local function navigate(direction, tmux_direction)
@@ -73,10 +73,10 @@ local function navigate(direction, tmux_direction)
   end
 end
 
-vim.keymap.set('n', '<C-h>', function() navigate('h', '-L') end, { desc = 'Navigate left (Nvim / Tmux)' })
-vim.keymap.set('n', '<C-j>', function() navigate('j', '-D') end, { desc = 'Navigate down (Nvim / Tmux)' })
-vim.keymap.set('n', '<C-k>', function() navigate('k', '-U') end, { desc = 'Navigate up (Nvim / Tmux)' })
-vim.keymap.set('n', '<C-l>', function() navigate('l', '-R') end, { desc = 'Navigate right (Nvim / Tmux)' })
+vim.keymap.set('n', '<M-Left>',  function() navigate('h', '-L') end, { desc = 'Navigate left (Nvim / Tmux)' })
+vim.keymap.set('n', '<M-Down>',  function() navigate('j', '-D') end, { desc = 'Navigate down (Nvim / Tmux)' })
+vim.keymap.set('n', '<M-Up>',    function() navigate('k', '-U') end, { desc = 'Navigate up (Nvim / Tmux)' })
+vim.keymap.set('n', '<M-Right>', function() navigate('l', '-R') end, { desc = 'Navigate right (Nvim / Tmux)' })
 
 -- =============================================================================
 -- Split Creation (Vocabulary matching Tmux: | vertical, - horizontal)
