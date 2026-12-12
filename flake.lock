@@ -317,11 +317,11 @@
     "new-repo": {
       "flake": false,
       "locked": {
-        "lastModified": 1795704771,
-        "narHash": "sha256-t3au7q9esTgqzpLxqDcPNgNJaRyrW2PNeUX64rgaV5Q=",
+        "lastModified": 1796979334,
+        "narHash": "sha256-lmja780t9psw02/w/u+aEhzK9F/WJG7yub1uplXValc=",
         "owner": "kiskaadee",
         "repo": "new-repo",
-        "rev": "81f155105b87e3fe518f09dab76cbcdcb0d156e9",
+        "rev": "2dea1afa32e97a04394030176c0a2b172f04179f",
         "type": "github"
       },
       "original": {
