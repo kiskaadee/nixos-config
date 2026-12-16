@@ -1,6 +1,6 @@
 # 🚀 Getting Started: Fresh Installation & Recovery
 
-This document is the operational procedure for bootstrapping the workstation host (`laptop`) from bare metal or recovering after a drive replacement.
+This document is the operational procedure for bootstrapping a workstation host (`laptop` or `desktop`) from bare metal or recovering after a drive replacement.
 
 ---
 
@@ -53,7 +53,7 @@ mount /dev/disk/by-label/BOOT /mnt/boot
 nixos-generate-config --root /mnt
 
 # Clone the declarative workstation configuration
-git clone https://github.com/kiskaadee/Config.git /mnt/etc/nixos
+git clone https://github.com/kiskaadee/nixos-config.git /mnt/etc/nixos
 
 # Replace the repository hardware configuration with the generated one
 cp /mnt/etc/nixos/hardware-configuration.nix /mnt/etc/nixos/system/hardware-configuration.nix
@@ -70,7 +70,7 @@ cp /mnt/etc/nixos/hardware-configuration.nix /mnt/etc/nixos/system/hardware-conf
 # Enable flakes on the installer shell
 export NIX_CONFIG="experimental-features = nix-command flakes"
 
-# Perform initial system installation using the laptop target
+# Perform initial system installation using the target host (laptop or desktop)
 nixos-install --flake /mnt/etc/nixos#laptop
 
 # Set root and user passwords when prompted, then reboot:
@@ -103,11 +103,11 @@ This generates `~/.config/niri/dms/binds.kdl` with standard user write permissio
 
 ---
 
-## 6. Operator Secrets Bootstrap (Access to Core)
+## 6. Operator Secrets Bootstrap
 
-The workstation acts as the administrative cockpit for the homelab. To enable editing and rotating secrets in `Core`:
+To enable editing and decrypting workstation SOPS secrets (`secrets.yaml` and `anne-secrets.yaml`):
 
-1. Restore your personal `age` secret key from a secure backup (e.g. Bitwarden or offline medium) into:
+1. Restore your personal `age` secret key from a secure backup (e.g., Bitwarden or offline medium) into:
    ```bash
    mkdir -p ~/.config/sops/age
    chmod 700 ~/.config/sops/age
@@ -117,7 +117,7 @@ The workstation acts as the administrative cockpit for the homelab. To enable ed
    ```
 2. Verify operator decryption capability:
    ```bash
-   cd ~/Projects/active/homelab/Core/nixos
+   cd ~/Config
    sops secrets.yaml
    ```
 
@@ -128,7 +128,7 @@ The workstation acts as the administrative cockpit for the homelab. To enable ed
 | Check | Command | Expected Outcome |
 | :--- | :--- | :--- |
 | Flake Validation | `nix flake check` | Evaluates with zero errors. |
-| Dry Build | `nix build .#nixosConfigurations.laptop.config.system.build.toplevel --no-link` | Builds cleanly. |
+| Dry Build | `nix build .#nixosConfigurations.laptop.config.system.build.toplevel --no-link` (or `#desktop` equivalent) | Builds cleanly. |
 | Compositor Status | `niri msg version` | Reports running Niri version. |
 | DMS Shell Daemon | `systemctl --user status dms.service` | Active (running). |
 | Desktop Search | `systemctl --user status dsearch.service` | Active (running) on port 43654. |

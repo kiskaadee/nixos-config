@@ -94,5 +94,5 @@ You do not need to configure per-package unfree predicate overrides unless isola
 
 ## 5. What NOT to Add to this Repository
 
-1. **Homelab Server Daemons**: Production services (Traefik, DDNS monitors, public web services, databases) belong exclusively in the [`Core`](file:///home/kiskaadee/Projects/active/homelab/Core) repository.
+1. **Production Server Daemons**: Keep external production server stacks, edge proxies, and standalone hosted databases out of this workstation configuration.
 2. **Ephemeral Project Dependencies**: Rather than polluting `home/dev.nix` with temporary project dependencies, create a dedicated `flake.nix` or `shell.nix` in that project's directory and use `direnv`.

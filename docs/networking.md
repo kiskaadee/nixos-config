@@ -39,37 +39,29 @@ Local SSH access is enabled in `system/core.nix` with strict security defaults:
 ```nix
 services.openssh = {
   enable = true;
-  settings = {
-    PermitRootLogin = "no";
-    PasswordAuthentication = false;
-  };
+  ports = [ 22 ];
+  settings.PermitRootLogin = "no";
 };
 ```
+
+Additionally, [`system/core.nix`](../system/core.nix) configures a NetworkManager dispatcher script (`nixos-fw-home` chain) that dynamically accepts incoming traffic on the Wi-Fi interface only when connected to the trusted home SSID (`VICTORIA`) and restores the strict default firewall otherwise.
 
 > [!NOTE]
 > The local OpenSSH daemon is an interactive workstation tool (for remote terminal sessions, LAN editor attachments, and file transfers). It is **not** server infrastructure.
 
 ---
 
-## 3. SSH Client Profiles & Homelab Ingress
+## 3. SSH Client Profiles
 
-SSH client connections are declaratively managed by Home Manager in `home/shell.nix`.
+SSH client connections are declaratively managed by Home Manager in [`home/shell.nix`](../home/shell.nix) with `enableDefaultConfig = false` and keepalive defaults (`ServerAliveInterval = 15`, `ServerAliveCountMax = 3`).
 
 ### Defined Host Blocks
-| Host Alias | Destination | Port | Use Case |
-| :--- | :--- | :--- | :--- |
-| **`server-local`** | `192.168.1.200` | 22 | High-speed LAN access to the 24/7 homelab host. |
-| **`server-remote`** | `server.roadtotech.me` | 2222 | Remote WAN access through the external edge firewall. |
-| **`gitea.roadtotech.me`** | `server.roadtotech.me` | 2223 | Git SSH operations for self-hosted repositories. |
-
-### Connecting to the Homelab Host
-```bash
-# On home Wi-Fi (direct LAN connection):
-ssh server-local
-
-# Outside home (remote connection):
-ssh server-remote
-```
+| Host Alias | Destination | Port | User | Use Case |
+| :--- | :--- | :--- | :--- | :--- |
+| **`laptop`** | `192.168.1.32` | 22 | `kiskaadee` | LAN SSH access to the laptop workstation. |
+| **`webos-tv`** | `192.168.1.11` | 9922 | `prisoner` | WebOS developer SSH (`~/.ssh/webos_rsa`). |
+| **`phone`** | `192.168.1.46` | 8022 | `u0_a56` | Termux SFTP/SSH (`~/.ssh/id_ed25519`). |
+| **`tablet`** | `192.168.1.5` | 8022 | `u0_a259` | Termux SFTP/SSH (`~/.ssh/id_ed25519`). |
 
 ---
 

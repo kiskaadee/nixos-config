@@ -23,7 +23,6 @@ ts
 # Open a workspace by name (exact or normalized)
 ts config
 ts brain
-ts core
 ts bitetrack-api
 
 # Open a workspace by unique substring
@@ -52,9 +51,8 @@ The sessionizer automatically indexes workspaces from:
 - **Explicit Workspaces**:
   - `~/Config`
   - `~/Brain`
-  - `~/Homelab/Core`
 - **Git Repositories**:
-  - Discovered beneath `~/Projects` and `~/Homelab` (depth 4).
+  - Discovered beneath `~/Projects` (depth 4).
 
 *Any directory passed directly as a path (`ts <path>`) works immediately without needing to be under discovery roots.*
 

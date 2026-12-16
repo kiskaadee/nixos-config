@@ -1,139 +1,156 @@
-# ❄️ Declarative NixOS Laptop Workstation Configuration
+# ❄️ Declarative NixOS Workstation Configuration
 
-This repository houses a purely declarative, reproducible NixOS configuration using Nix Flakes and Home Manager. It serves as the single source of truth for provisioning and managing a high-performance, Wayland-native mobile workstation environment on laptop powered by the Niri scrollable window manager and DankMaterialShell.
+Declarative, reproducible NixOS and Home Manager configuration using Nix Flakes for the `laptop` (Intel mobile) and `desktop` (AMD Ryzen 7 255 / Radeon 780M + LVM) `x86_64-linux` workstations (`kiskaadee`), powered by the Niri scrollable-tiling compositor and DankMaterialShell (`dux-shell`).
 
-Homelab infrastructure and server services are maintained independently in the [Core](file:///home/kiskaadee/Projects/active/homelab/Core) repository.
+> [!NOTE]
+> Looking for detailed architectural contracts, flake input/check wiring, module placement rules, global invariants, or runtime side effects? See **[`architecture.md`](architecture.md)** (and [`AGENTS.md`](AGENTS.md) for AI agent rules).
 
 ---
 
-## 🏗️ Repository Architecture
+## 🏗️ High-Level Overview
 
-The repository enforces a clear separation between privileged system declarations (`system/`) and unprivileged user-space dotfiles and toolchains (`home/`), organized by functional domains.
+`flake.nix` acts as the single composition root, wiring external flake inputs into privileged NixOS system layers (`system/` and `system/hosts/desktop/`), unprivileged Home Manager user configurations (`home/`), sandboxed static-analysis checks (`checks.x86_64-linux`), and a local lint `devShell`.
 
 ```mermaid
 graph TD
-    A["flake.nix"] --> B["nixosConfigurations.laptop"]
+    FLAKE["flake.nix (Composition Root)"]
+    FLAKE --> LAPTOP["nixosConfigurations.laptop"]
+    FLAKE --> DESKTOP["nixosConfigurations.desktop"]
+    FLAKE --> CHECKS["checks.x86_64-linux (5 linters)"]
+    FLAKE --> DEVSHELL["devShells.x86_64-linux.default"]
 
-    subgraph System ["Privileged System Layer (system/)"]
-        S_CORE["core.nix<br/><i>(Base OS, Users, Boot, Nix-LD)</i>"]
-        S_HW["hardware.nix<br/><i>(Power, PipeWire, Bluetooth, Printing)</i>"]
-        S_DESK["desktop.nix<br/><i>(Niri, DMS Daemon, Greeter, Fonts)</i>"]
-    end
+    LAPTOP --> SYS["system/ (NixOS Root Layer)"]
+    DESKTOP --> DESKHOST["system/hosts/desktop/"]
+    DESKHOST --> SYS
 
-    subgraph User ["Unprivileged User Layer (home/)"]
-        U_DESK["desktop.nix<br/><i>(GUI Apps, Wayland Tools, Alacritty, Zed)</i>"]
-        U_DEV["dev.nix<br/><i>(Neovim, Compilers, LSPs, Antigravity)</i>"]
-        U_SH["shell.nix<br/><i>(Bash, Git, Delta, Tmux, Starship)</i>"]
-    end
+    LAPTOP --> HOME["home/ (Home Manager User Layer)"]
+    DESKTOP --> HOME
 
-    B --> System
-    B --> User
+    HOME --> HCFG["home/config/ (Dotfiles & nvim Lua)"]
+    HOME --> HSCR["home/scripts/ (CLI utilities)"]
+    HOME --> HSH["home/shell/ (Bash helpers)"]
 ```
 
-### Directory Structure
+### Repository Navigation
 
-*   [flake.nix](flake.nix) — Main entry point defining dependencies (inputs) and system host target (`laptop`).
-*   [system/](system/) — Privileged NixOS system-level configuration modules:
-    *   [default.nix](system/default.nix) — System composition entrypoint.
-    *   [hardware-configuration.nix](system/hardware-configuration.nix) — Generated hardware scan (disks, CPU microcode, kernel modules).
-    *   [core.nix](system/core.nix) — Base operating system, bootloader, networking, user account, and `nix-ld`.
-    *   [hardware.nix](system/hardware.nix) — Power management (`power-profiles-daemon`, `upower`), audio (`pipewire`), printing/scanning, and Docker.
-    *   [desktop.nix](system/desktop.nix) — Niri compositor enablement, DankMaterialShell daemon, greetd login, and fonts.
-*   [home/](home/) — Home Manager user-space configuration modules (`kiskaadee`):
-    *   [default.nix](home/default.nix) — User environment entrypoint, state version, and session search paths.
-    *   [desktop.nix](home/desktop.nix) — Graphical applications (Zen Browser, Zed, media), Wayland capture tools, Alacritty, and Niri/Zed dotfiles.
-    *   [dev.nix](home/dev.nix) — Neovim editor setup, developer toolchains (Rust, Python, Node, LSPs), Antigravity CLI, and dev utilities.
-    *   [shell.nix](home/shell.nix) — Interactive Bash shell, Git/Delta configuration, SSH client profiles, Tmux, Starship, and Fastfetch.
-    *   [config/](home/config/) — Static dotfile source trees (Alacritty, Fastfetch, Niri, Neovim, Zed, Starship, Tmux).
-    *   [scripts/](home/scripts/) — Compiled standalone user scripts (`bundle_project.py`, `record.sh`).
-    *   [shell/](home/shell/) — Modular Bash helper scripts sourced into `.bashrc`.
-*   [docs/](docs/) — Maintenance runbooks and operational workflows.
-
----
-
-## 🛠️ Specialized Shell & Script Automation
-
-### 1. GPU-Accelerated Video Recording (`record`)
-*   **Script Location:** [home/scripts/record.sh](home/scripts/record.sh)
-*   **Functionality:** Uses `wf-recorder` to record Wayland outputs in Niri sessions.
-*   **Modes:**
-    *   `area` — Manually drag and draw a target bounding box using `slurp`.
-    *   `window` — Target active window or interactively select via `slurp`.
-    *   `output` — Matches coordinates of the currently active focused monitor (`niri msg`).
-    *   `screen` — Full layout capture.
-    *   `audio` flag — Parses `wpctl` to dynamically resolve output system loopback paths from PipeWire/WirePlumber to include sound.
-
-### 2. Git Automation Shorthand (`git.sh`)
-*   **Script Location:** [home/shell/git.sh](home/shell/git.sh)
-*   **Features:**
-    *   `gitignore <pattern>` — Appends pattern to project-root `.gitignore`, commits the change, and pushes to remote.
-    *   `gacp <message>` — Shorthand to stage all edits, commit with a message, and push directly to the current branch.
-    *   `new-repo <name>` — Scaffolds local files, runs git init, and pushes the project to GitHub using the `gh` CLI.
-
-### 3. Todo.txt & Tuxedo Productivity Helper (`todo.sh`)
-*   **Script Location:** [home/shell/todo.sh](home/shell/todo.sh)
-*   **Features:**
-    *   `todo` — Launches the interactive `tuxedo` TUI for the local `./todo.txt`.
-    *   `todo n` / `todo next` — Displays only the highest-priority focus task.
-    *   `todo n <N>` / `todo next <N>` — Displays the top `N` priority tasks (e.g. `todo n 3`).
-    *   `todo dn` / `todo do-next` — Auto-completes the top priority task.
-    *   `_todo_color` — Built-in awk parser adding ANSI color formatting for priorities, `@contexts`, `+projects`, dates, and `key:value` tags without broken-pipe errors.
-
-### 4. Repository Bundler Utility (`bundle-project`)
-*   **Script Location:** [home/scripts/bundle_project.py](home/scripts/bundle_project.py)
-*   **Features:**
-    *   `bundle-project [target_dir] [-o output_file]` — Compresses the structure and contents of a target directory (defaults to `.`) into a single output file (defaults to `output.txt`).
-    *   Natively skips binary files and `.git` repositories to prevent pollution.
-    *   Automatically runs `eza --tree` and outputs it as a visual guide at the header of the bundle file.
+*   [flake.nix](flake.nix) — Flake composition root defining inputs, host targets (`laptop`, `desktop`), 5 sandbox checks, and default `devShell`.
+*   [architecture.md](architecture.md) — Canonical system topology, flake contracts, layer responsibilities, invariants, side effects, and placement rules.
+*   [AGENTS.md](AGENTS.md) — Agent constitution, safety boundaries ("Build, Never Switch"), risk tiers, and validation matrix.
+*   [system/](system/README.md) — Privileged NixOS modules (`laptop` entrypoint in [system/default.nix](system/default.nix)):
+    *   [system/core.nix](system/core.nix) — Bootloader (`systemd-boot`), NetworkManager + trusted-Wi-Fi dynamic firewall, OpenSSH, `nix-ld`, `zramSwap`, `earlyoom`, `clamav` updater, user `kiskaadee`.
+    *   [system/hardware.nix](system/hardware.nix) — PipeWire audio, power profiles, Bluetooth, CUPS/Epson printing, Avahi mDNS, SANE scanning, Docker.
+    *   [system/desktop.nix](system/desktop.nix) — Niri compositor, DankMaterialShell (`dux-shell`), `dank-greeter`, `dank-calendar`, `greetd`, system fonts, Wayland session flags.
+    *   [system/hardware-configuration.nix](system/hardware-configuration.nix) — Generated hardware scan for `laptop` (Intel microcode & UUID mounts).
+    *   [system/hosts/desktop/](system/hosts/desktop/README.md) — Desktop host entrypoint (`default.nix` & `hardware-configuration.nix` for AMD Radeon 780M + LVM).
+*   [home/](home/README.md) — Home Manager user-space layer (`kiskaadee`, entrypoint in [home/default.nix](home/default.nix)):
+    *   [home/desktop.nix](home/desktop.nix) — GUI applications (Zen Browser, Firefox, VS Code, Zed, Antigravity IDE/App, OpenCode Desktop), Wayland capture tools, DankSearch, Niri/Zed/Antigravity dotfiles.
+    *   [home/dev.nix](home/dev.nix) — Neovim (Lua + native 0.11 LSP & `nvim-dap`), Rust/Python/Node toolchains, AI coding agents (`bubblewrap`-isolated), custom CLI derivations, SOPS/age/`rbw`, and `corazoncp-drive-sync` user timer.
+    *   [home/shell.nix](home/shell.nix) — Bash, Git/Delta, `gh`, `direnv`, SSH client profiles, Tmux, Starship, Fastfetch, and packaged CLI utilities.
+    *   [home/config/](home/config/README.md) — Static dotfiles (Alacritty, Antigravity IDE, Fastfetch, Niri, Starship, Tmux, Zed) and [Neovim Lua](home/config/nvim/README.md).
+    *   [home/scripts/](home/scripts/README.md) — Standalone Python and Bash user utilities.
+    *   [home/shell/](home/shell/README.md) — Modular Bash helper scripts inlined into `.bashrc`.
+*   [scripts/](scripts/README.md) — Repository verification runner ([scripts/test](scripts/test)) running ShellCheck, Luacheck, Ruff, Pyright, and `nix flake check -L`.
+*   [docs/](docs/) — Human operational runbooks and reference manuals.
 
 ---
 
-## 🔒 Secrets Management (SOPS + age)
+## 🛠️ Key Utilities & Shell Automation
 
-Sensitive credentials (tokens, private keys) are managed using `sops` and `age`. Plaintext secrets are never committed to version control.
+### 1. Wayland Screen Recording (`record`)
+*   **Script:** [home/scripts/record.sh](home/scripts/record.sh) (packaged in [home/desktop.nix](home/desktop.nix))
+*   **Usage:** `record [area | window | output | screen] [audio]`
+*   **Details:** Uses `wf-recorder` with `slurp` region/window selection, `niri msg` focused-output detection, and optional PipeWire/WirePlumber sink loopback audio capture. Invoking `record` while active gracefully toggles recording off.
 
-For bootstrapping, key generation, and decryption workflows, consult the [Secrets Management Guide](docs/secrets.md).
+### 2. Repository Bundler (`bundle-project`)
+*   **Script:** [home/scripts/bundle_project.py](home/scripts/bundle_project.py) (packaged in [home/desktop.nix](home/desktop.nix))
+*   **Usage:** `bundle-project [target_dir] [-o output_file]`
+*   **Details:** Compresses a directory tree (`eza --tree`) and its UTF-8 text file contents into a single Markdown-headed bundle (default `output.txt`), skipping `.git` and binary files.
+
+### 3. Persistent Tmux Workspace Switcher (`tmux-sessionizer` / `ts`)
+*   **Script:** [home/scripts/tmux-sessionizer.sh](home/scripts/tmux-sessionizer.sh) (hermetically packaged in [home/shell.nix](home/shell.nix), aliased to `ts`)
+*   **Usage:** `ts [query | path]`
+*   **Details:** Launches an `fzf` workspace picker when called with no arguments, or resolves an existing directory, session name, basename, or unique substring to attach/switch persistent Tmux sessions cleanly.
+
+### 4. Offline Audio Transcription (`transcribe`)
+*   **Script:** [home/scripts/transcribe.sh](home/scripts/transcribe.sh) (hermetically packaged in [home/shell.nix](home/shell.nix))
+*   **Usage:** `transcribe [-c] [-s] [-m model] [-l lang] <audio-file...>`
+*   **Details:** Normalizes audio with `ffmpeg` to 16kHz mono WAV and runs local `whisper-cpp` transcription with optional Wayland clipboard copy (`-c`) and `.txt` export (`-s`).
+
+### 5. Repository Provisioning CLI (`new-repo`)
+*   **Source:** Packaged hermetically in [home/shell.nix](home/shell.nix) from flake input `inputs.new-repo` (`github:kiskaadee/new-repo`).
+*   **Details:** Scaffolds and initializes repositories declaratively outside of `home/shell/git.sh`.
+
+### 6. Git Helpers ([home/shell/git.sh](home/shell/git.sh))
+*   `gitignore <pattern> [pattern...]` — Appends deduplicated ignore patterns to the repository root `.gitignore` (does not commit or push).
+*   `gacp <message>` — Stages all changes (`git add -A`), commits with `<message>`, and pushes the active branch to `origin`.
+
+### 7. Todo.txt & Tuxedo Helper ([home/shell/todo.sh](home/shell/todo.sh))
+*   `todo` — Launches the interactive `tuxedo` TUI for `./todo.txt` (or passes through `todo add`, `todo do`, etc.).
+*   `todo n [N]` / `todo next [N]` — Shows the top `N` active priority tasks (default `1`).
+*   `todo dn` / `todo do-next` — Completes the highest-priority active task.
+*   `todo ls|lsp|...` — Pipes listings through `_todo_color` for ANSI syntax highlighting.
 
 ---
 
-## 🚀 Quick Start / Deployment
+## 🔒 Secrets Management (`sops` + `age`)
 
-### 1. Installation & Bare-Metal Recovery
-For fresh machine setup and disaster recovery, follow the [Getting Started: Fresh Installation & Recovery Runbook](docs/getting-started.md).
+Workstation credentials ([secrets.yaml](secrets.yaml), [anne-secrets.yaml](anne-secrets.yaml), [.sops.yaml](.sops.yaml)) are encrypted with `sops` and `age`. Plaintext secrets are never committed to Git, and `sops-nix` is intentionally omitted on the workstation in favor of on-demand, process-scoped in-memory decryption via shell wrappers.
+
+See the [Secrets Management Guide](docs/secrets.md) for wrapper behavior, multi-recipient agent secret rules, and `age` key backup/restore.
+
+---
+
+## 🚀 Quick Start, Verification & Deployment
+
+### 1. Clone & Fresh Setup
+For bare-metal installation and recovery steps, follow [Getting Started: Fresh Installation & Recovery](docs/getting-started.md).
 
 ```bash
 git clone https://github.com/kiskaadee/nixos-config.git ~/Config
 cd ~/Config
 ```
 
-### 2. Validate & Test Build
-Verify flake evaluation and dry-build the derivation without switching:
+### 2. Validate & Dry-Build
+Verify static checks (`shellcheck`, `luacheck`, `ruff-lint`, `ruff-format`, `pyright`) and dry-build target hosts without altering the running system:
+
 ```bash
+# Run all local linters + `nix flake check -L` (shell alias: `check`)
+./scripts/test
+
+# Or run flake checks directly
 nix flake check
+
+# Dry-build workstation targets (no system mutation)
 nix build .#nixosConfigurations.laptop.config.system.build.toplevel --no-link
+nix build .#nixosConfigurations.desktop.config.system.build.toplevel --no-link
 ```
 
 ### 3. Apply Configuration
-Switch to the new generation on the laptop:
+Switch to a new generation on the target workstation (`nix-switch` alias automatically uses `$(hostname)`):
+
 ```bash
+# Laptop host
 sudo nixos-rebuild switch --flake ~/Config#laptop
+
+# Desktop host
+sudo nixos-rebuild switch --flake ~/Config#desktop
 ```
-*Tip: The shell environment includes the `nix-switch` alias to automatically rebuild using the local hostname.*
 
 ---
 
-## 📚 Workstation Operations Manual
+## 📚 Documentation Index
 
-*   [Getting Started: Fresh Installation & Recovery](docs/getting-started.md) — Bare-metal install, reference partitioning, hardware config, and desktop bootstrap.
-*   [Adding Software](docs/adding-software.md) — Decision tree for package placement, `home.packages` vs `programs.foo`, and unfree packages.
+### Operations & Guides
+*   [Getting Started: Fresh Installation & Recovery](docs/getting-started.md) — Bare-metal install, partitioning reference, hardware scan, and desktop bootstrap.
+*   [Adding Software](docs/adding-software.md) — Package placement decision tree, `home.packages` vs `programs.<name>`, and unfree packages.
 *   [Configuration Workflow](docs/configuration.md) — Day-to-day editing, dry-build validation, testing, and dotfiles management.
-*   [System Lifecycle & Rebuilds](docs/system-lifecycle.md) — Nix rebuild pipeline, generations, bootloader rollback, and garbage collection.
-*   [Desktop Environment (Niri + DMS)](docs/desktop.md) — Compositor stack, declarative vs runtime state boundary, and master shortcut reference.
-*   [Secrets Management & Homelab GitOps](docs/secrets.md) — Operator authoring tooling on laptop vs runtime decryption on Core.
-*   [Networking & Remote Access](docs/networking.md) — NetworkManager, OpenSSH client profiles, and LAN remote access.
+*   [System Lifecycle & Rebuilds](docs/system-lifecycle.md) — Rebuild pipeline, generations, bootloader rollback, and garbage collection.
+*   [Desktop Environment (Niri + DMS)](docs/desktop.md) — Compositor stack, declarative vs runtime state boundary, and shortcut reference.
+*   [Secrets Management (SOPS + age)](docs/secrets.md) — On-demand operator decryption, agent secret isolation, and `age` key recovery.
+*   [Networking & Remote Access](docs/networking.md) — NetworkManager, trusted-Wi-Fi firewall, OpenSSH, and client profiles.
 
 ### Reference Manuals
 *   [Interactive Shell Environment](docs/reference/shell.md) — Bash configuration, Starship prompt, and modular shell scripts.
-*   [Tmux Terminal Multiplexer](docs/reference/tmux.md) — Session workflows, layouts, and navigation keybindings.
-*   [Neovim Editor Architecture](docs/reference/neovim.md) — Neovim Lua configuration, LSPs, treesitter, and formatting.
+*   [Tmux Terminal Multiplexer](docs/reference/tmux.md) — Sessionizer workflows, layouts, and navigation keybindings.
+*   [Neovim Editor Architecture](docs/reference/neovim.md) — Neovim Lua configuration, native LSPs, treesitter, and debugging.
 *   [Antigravity AI Agent Setup](docs/reference/antigravity.md) — Constitution, change protocols, and tooling integration.

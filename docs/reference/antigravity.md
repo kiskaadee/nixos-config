@@ -6,7 +6,7 @@ This document outlines the Antigravity AI pair programming agent integration, op
 
 ## 1. Operating Rules & Boundaries
 
-AI agents operating in this repository are governed by the constitution defined in [`AGENTS.md`](file:///home/kiskaadee/Config/AGENTS.md).
+AI agents operating in this repository are governed by the constitution defined in [`AGENTS.md`](../../AGENTS.md).
 
 ### The Golden Rule: Build, Never Switch
 Autonomous agents must **never** execute `nixos-rebuild switch`, `boot`, `test`, or mutate the running host state. Agents:
@@ -37,9 +37,9 @@ created: YYYY-MM-DD
 ## 3. Toolchains & Local Binaries
 
 The workstation uses the community-maintained `github:jacopone/antigravity-nix` flake input, which tracks and bundles the three Antigravity surfaces with regular upstream updates:
-- `agy` CLI binary (`google-antigravity-cli`) declared in [`home/dev.nix`](file:///home/kiskaadee/Config/home/dev.nix).
-- Antigravity 2.0 Desktop GUI (`google-antigravity`) declared in [`home/desktop.nix`](file:///home/kiskaadee/Config/home/desktop.nix).
-- Antigravity IDE (`google-antigravity-ide`) declared in [`home/desktop.nix`](file:///home/kiskaadee/Config/home/desktop.nix).
+- `agy` CLI binary (`google-antigravity-cli`) declared in [`home/dev.nix`](../../home/dev.nix).
+- Antigravity 2.0 Desktop GUI (`google-antigravity`) declared in [`home/desktop.nix`](../../home/desktop.nix).
+- Antigravity IDE (`google-antigravity-ide`) declared in [`home/desktop.nix`](../../home/desktop.nix).
 
 Antigravity operates in an interactive development environment with access to:
 - Installed Antigravity tools and editors.

@@ -44,7 +44,7 @@ The shell environment is modularized:
 | :--- | :--- | :--- |
 | `flarectl` | `CF_API_TOKEN`, `CF_ACCOUNT_ID` | `["cloudflare"]["api_token"]`, `["cloudflare"]["account_id"]` |
 | `hostinger` | `HOSTINGER_API_TOKEN` | `["hostinger"]["api_token"]` |
-| `gh-token` (`ght`) | *(Copies directly to Wayland clipboard)* | `["system"]["gh_repo_token"]` (from Homelab `Core`) |
+| `_get_nix_gh_token` | *(Injected into `NIX_CONFIG` by `nix()` wrapper)* | `["github"]["gh_repo_token"]` |
 
 *Note: Environment variables are set exclusively for the child process lifecycle and do not persist in your interactive shell.*
 
@@ -57,7 +57,6 @@ The shell environment is modularized:
 | `dl` | `dl` | `~/Downloads` | Downloads folder. |
 | `pi` | `pic` / `pict` | `~/Pictures` | Wallpapers, images, screenshots. |
 | `pj` | `pj` / `prj` | `~/Projects` | Local workspace for project repositories. |
-| `hl` | `hl` / `homelab` | `~/Homelab` | Local workspace for homelab repositories. |
 
 ---
 
