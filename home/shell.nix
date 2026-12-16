@@ -60,6 +60,20 @@ let
     ];
     text = builtins.readFile ./scripts/cf-ddns.sh;
   };
+
+  # Hermetic GitHub token status, scope & expiration checker (with SOPS dot-key support)
+  ghCheckToken = pkgs.writeShellApplication {
+    name = "gh-check-token";
+    runtimeInputs = with pkgs; [
+      bash
+      coreutils
+      curl
+      gnugrep
+      jq
+      sops
+    ];
+    text = builtins.readFile ./scripts/gh-check-token.sh;
+  };
 in
 {
   home.packages = [
@@ -67,6 +81,7 @@ in
     newRepo
     transcribeCli
     cfDdns
+    ghCheckToken
   ];
 
   programs = {

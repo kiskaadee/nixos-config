@@ -76,15 +76,20 @@ graph TD
 *   **Usage:** `transcribe [-c] [-s] [-m model] [-l lang] <audio-file...>`
 *   **Details:** Normalizes audio with `ffmpeg` to 16kHz mono WAV and runs local `whisper-cpp` transcription with optional Wayland clipboard copy (`-c`) and `.txt` export (`-s`).
 
-### 5. Repository Provisioning CLI (`new-repo`)
+### 5. GitHub Token Inspector (`gh-check-token`)
+*   **Script:** [home/scripts/gh-check-token.sh](home/scripts/gh-check-token.sh) (hermetically packaged in [home/shell.nix](home/shell.nix))
+*   **Usage:** `gh-check-token [-k dot.key] [-f path] [TOKEN]`
+*   **Details:** Checks GitHub PAT validity, OAuth scopes, expiration, and rate limit via `api.github.com/user` without exposing tokens in `ps`. Defaults to `github.gh_repo_token` in `~/Config/secrets.yaml`, or reads stdin / `GH_TOKEN` / `GITHUB_TOKEN`.
+
+### 6. Repository Provisioning CLI (`new-repo`)
 *   **Source:** Packaged hermetically in [home/shell.nix](home/shell.nix) from flake input `inputs.new-repo` (`github:kiskaadee/new-repo`).
 *   **Details:** Scaffolds and initializes repositories declaratively outside of `home/shell/git.sh`.
 
-### 6. Git Helpers ([home/shell/git.sh](home/shell/git.sh))
+### 7. Git Helpers ([home/shell/git.sh](home/shell/git.sh))
 *   `gitignore <pattern> [pattern...]` — Appends deduplicated ignore patterns to the repository root `.gitignore` (does not commit or push).
 *   `gacp <message>` — Stages all changes (`git add -A`), commits with `<message>`, and pushes the active branch to `origin`.
 
-### 7. Todo.txt & Tuxedo Helper ([home/shell/todo.sh](home/shell/todo.sh))
+### 8. Todo.txt & Tuxedo Helper ([home/shell/todo.sh](home/shell/todo.sh))
 *   `todo` — Launches the interactive `tuxedo` TUI for `./todo.txt` (or passes through `todo add`, `todo do`, etc.).
 *   `todo n [N]` / `todo next [N]` — Shows the top `N` active priority tasks (default `1`).
 *   `todo dn` / `todo do-next` — Completes the highest-priority active task.
