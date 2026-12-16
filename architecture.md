@@ -61,7 +61,7 @@ graph TD
     FLAKE["flake.nix (Composition Root)"]
     FLAKE --> LAPTOP["nixosConfigurations.laptop"]
     FLAKE --> DESKTOP["nixosConfigurations.desktop"]
-    FLAKE --> CHECKS["checks.x86_64-linux (5 linters)"]
+    FLAKE --> CHECKS["checks.x86_64-linux (8 checks)"]
     FLAKE --> DEVSHELL["devShells.x86_64-linux.default"]
 
     LAPTOP --> SYS["system/ (NixOS Root Layer)"]
@@ -86,11 +86,11 @@ graph TD
 - 1 non-flake source input (`flake = false`, passed downstream via `@inputs`): `new-repo` (`github:kiskaadee/new-repo`).
 
 ### Host Outputs (`flake.nix:outputs.nixosConfigurations`)
-- `laptop` and `desktop` both target `x86_64-linux` with `specialArgs = { inherit inputs; }`, external NixOS modules `dank-greeter` and `dankcalendar`, and Home Manager (`useGlobalPkgs = true`, `useUserPackages = true`, `backupFileExtension = "backup"`, `overwriteBackup = true`) importing `./home` and `inputs.danksearch.homeModules.default`.
+- `laptop` and `desktop` are composed via the shared `mkWorkstation` helper targeting `x86_64-linux` with `specialArgs = { inherit inputs; }`, external NixOS modules `dank-greeter` and `dankcalendar`, and Home Manager (`useGlobalPkgs = true`, `useUserPackages = true`, `backupFileExtension = "backup"`, `overwriteBackup = true`) importing `./home` and `inputs.danksearch.homeModules.default`.
 - They differ in root system module (`./system` vs `./system/hosts/desktop`) and `home-manager.extraSpecialArgs.hostName` (`"laptop"` vs `"desktop"`).
 
 ### Static Checks & DevShell (`flake.nix:outputs.checks` & `devShells`)
-- `checks.x86_64-linux` runs 5 sandbox derivations validating `${self}`: `shellcheck` (`*.sh`, `-s bash`), `luacheck` (`home/config/nvim --globals vim`), `ruff-lint`, `ruff-format`, and `pyright`.
+- `checks.x86_64-linux` runs 8 sandbox derivations validating `${self}`: `shellcheck` (`*.sh` and `scripts/test`, `-s bash`), `luacheck` (`home/config/nvim --globals vim`), `ruff-lint`, `ruff-format`, `pyright`, `host-contracts` (`laptop` vs `desktop` SSH/Git/GPU/LVM invariants), `tmux-conf` (isolated `tmux source-file` binding/option check), and `niri-kdl` (`niri validate`).
 - `devShells.x86_64-linux.default` provides `shellcheck`, `luaPackages.luacheck`, `ruff`, and `pyright`.
 - [`scripts/test`](scripts/test) orchestrates ShellCheck, Luacheck, Ruff (`check --no-cache` and `format --check`), Pyright, and `nix flake check -L` locally with `set -euo pipefail`.
 
@@ -106,10 +106,10 @@ graph TD
 - **Role**: Contains all machine-level declarations requiring root privileges, serving directly as the `laptop` entrypoint (`system/default.nix`) and supplying shared modules reused by `system/hosts/desktop/`.
 - **Components**:
   - `hardware-configuration.nix`: Laptop generated hardware parameters (Intel microcode, UUID mounts; managed by `nixos-generate-config`).
-  - `core.nix`: Bootloader (`systemd-boot`), network identity (`laptop` default), NetworkManager + `nixos-fw-home` dynamic firewall for trusted SSID `VICTORIA`, time zone (`America/Bogota`), locale (`en_US.UTF-8`), main user account (`kiskaadee`), dynamic binary support (`nix-ld`), `zramSwap`, `earlyoom`, `clamav.updater`, workstation OpenSSH (`PermitRootLogin = "no"`), and system administrative tools (`rclone`, `sops`, `age`, printing/scanning GUIs).
+  - `core.nix`: Bootloader (`systemd-boot`), NetworkManager + `nixos-fw-home` dynamic firewall for trusted SSID `VICTORIA`, time zone (`America/Bogota`), locale (`en_US.UTF-8`), main user account (`kiskaadee`), dynamic binary support (`nix-ld`), `zramSwap`, `earlyoom`, `clamav.updater`, workstation OpenSSH (`PermitRootLogin = "no"`), and system administrative tools (`rclone`, `sops`, `age`, printing/scanning GUIs).
   - `hardware.nix`: Machine services & peripherals (`power-profiles-daemon`, `upower`, `brightnessctl`), PipeWire audio, Bluetooth/Blueman, Epson/Gutenprint CUPS printing, Avahi mDNS (`openFirewall = true`), SANE (`epsonscan2` with non-free plugins, `sane-airscan`), and Docker runtime.
   - `desktop.nix`: Niri window manager enablement, `dux-shell` (`inputs.dms` systemd daemon), `dms-greeter`, `dank-calendar`, `greetd` with GNOME Keyring PAM unlock, system fonts (`Inter`, `Fira Code`, `JetBrains Mono`, `Roboto Mono`), and Wayland/Qt session variables (`NIXOS_OZONE_WL = "1"`, `QT_QPA_PLATFORMTHEME = "xdgdesktopportal"`).
-  - `hosts/desktop/`: Desktop NixOS entrypoint (`default.nix` forcing `networking.hostName = "desktop"` and enabling 32/64-bit `hardware.graphics` for AMD Radeon 780M) plus generated LVM/AMD `hardware-configuration.nix`.
+  - `hosts/desktop/`: Desktop NixOS entrypoint (`default.nix` setting `networking.hostName = "desktop"` and enabling 32/64-bit `hardware.graphics` for AMD Radeon 780M) plus generated LVM/AMD `hardware-configuration.nix`.
 
 ### 3. `home/` (User-Space Interactive Layer)
 - **Role**: Contains all unprivileged user-space declarations and dotfiles managed by Home Manager for `kiskaadee`.

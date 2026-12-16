@@ -13,7 +13,7 @@ The shell environment is modularized:
   - `jump.sh`: Directory navigation and quick jumping.
   - `pdf.sh`: PDF compilation, viewing, and OCR helpers.
   - `quicklinks.sh`: Shortcuts to primary project directories.
-  - `secrets.sh`: SOPS secret retrieval (`gh-token` clipboard utility, transparent `flarectl` and `hostinger` process wrappers).
+  - `secrets.sh`: SOPS secret retrieval (transparent `flarectl` and `hostinger` process wrappers, plus `_get_nix_gh_token`).
   - `todo.sh`: Lightweight terminal task tracking.
   - `wayland.sh`: Wayland session environment variables and clipboard helpers.
 
@@ -37,7 +37,6 @@ The shell environment is modularized:
 | `gs` | `git status` | Quick working tree status. |
 | `gd` | `git diff` | Syntax-highlighted git diff via Delta. |
 | `gl` | `git log --oneline --graph --decorate` | Compact visual commit graph. |
-| `ght` | `gh-token` | Copy GitHub repo token from SOPS into Wayland clipboard. |
 
 ### Operator CLI Secret Wrappers (`home/shell/secrets.sh`)
 | Command / Function | Injected Environment Variables | Source Secret Key (`~/Config/secrets.yaml`) |

@@ -1,6 +1,6 @@
 # 🪟 Terminal Workspaces & Tmux Reference
 
-This reference covers the operational controls, keybindings, and workflows for persistent workspaces and terminal multiplexing on the `laptop` workstation.
+This reference covers the operational controls, keybindings, and workflows for persistent workspaces and terminal multiplexing on the `laptop` and `desktop` workstations.
 
 ---
 
@@ -63,7 +63,7 @@ The sessionizer automatically indexes workspaces from:
 - **Outside Tmux**: Running `ts` creates or attaches to the session.
 - **Inside Tmux**: Running `ts` switches the active client (`switch-client`) without nesting sessions.
 - **Session State**: New sessions start in the workspace folder. Reconnecting to an existing session preserves your current working directory, open files, and terminal buffers.
-- **Persistence**: Closing an Alacritty window leaves background jobs and tmux sessions running. Reconnect at any time by pressing `Mod+T` or running `ts <name>`.
+- **Persistence**: Closing an Alacritty window leaves background jobs and tmux sessions running. Reconnect at any time by running `ts <name>`.
 
 ---
 
@@ -122,8 +122,9 @@ Navigate between Neovim splits and Tmux panes seamlessly using `Alt+Arrows` (fre
 # Validate flake metadata & checks
 nix flake check
 
-# Build laptop configuration without switching
+# Build workstation configurations without switching
 nix build .#nixosConfigurations.laptop.config.system.build.toplevel --no-link
+nix build .#nixosConfigurations.desktop.config.system.build.toplevel --no-link
 ```
 
 *(For architectural background, boundary models, and design principles, see `Brain/records/decisions/terminal-workspace-architecture.md`)*.

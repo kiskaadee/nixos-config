@@ -11,7 +11,7 @@ This document is the operational procedure for bootstrapping a workstation host 
    ```bash
    sudo dd if=nixos-minimal-*.iso of=/dev/sdX bs=4M status=progress conv=fsync
    ```
-3. Boot the laptop from the USB drive in UEFI mode.
+3. Boot the workstation from the USB drive in UEFI mode.
 
 ---
 
@@ -19,7 +19,7 @@ This document is the operational procedure for bootstrapping a workstation host 
 
 > [!NOTE]
 > **Example Reference Partitioning Layout**
-> The following partitioning recipe is a standard reference layout for a clean NVMe drive. If recovering an existing drive, or using Btrfs, ZFS, or LUKS encryption, adjust partition identifiers and mount existing subvolumes/filesystems accordingly. The actual filesystem UUIDs and mount options will be captured into `system/hardware-configuration.nix` in the next step.
+> The following partitioning recipe is a standard reference layout for a clean NVMe drive. If recovering an existing drive, or using Btrfs, ZFS, or LUKS encryption, adjust partition identifiers and mount existing subvolumes/filesystems accordingly. The actual filesystem UUIDs and mount options will be captured into `system/hardware-configuration.nix` (`laptop`) or `system/hosts/desktop/hardware-configuration.nix` (`desktop`) in the next step.
 
 Assuming NVMe target drive `/dev/nvme0n1`:
 
@@ -55,12 +55,15 @@ nixos-generate-config --root /mnt
 # Clone the declarative workstation configuration
 git clone https://github.com/kiskaadee/nixos-config.git /mnt/etc/nixos
 
-# Replace the repository hardware configuration with the generated one
+# Replace the target host hardware configuration with the generated one:
+# For laptop:
 cp /mnt/etc/nixos/hardware-configuration.nix /mnt/etc/nixos/system/hardware-configuration.nix
+# For desktop:
+cp /mnt/etc/nixos/hardware-configuration.nix /mnt/etc/nixos/system/hosts/desktop/hardware-configuration.nix
 ```
 
 > [!IMPORTANT]
-> Verify that the filesystem UUIDs in `system/hardware-configuration.nix` match the output of `blkid /dev/nvme0n1p*`.
+> Verify that the filesystem UUIDs (or LVM paths on `desktop`) in the target `hardware-configuration.nix` match `blkid` / `lsblk`.
 
 ---
 

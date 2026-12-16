@@ -4,8 +4,8 @@
 Host-specific NixOS composition and generated hardware declaration for the `desktop` workstation target (`nixosConfigurations.desktop`). Composes the shared system layers (`core.nix`, `hardware.nix`, `desktop.nix`) with desktop-specific hostname, graphics acceleration, AMD/LVM kernel modules, and filesystem mounts.
 
 ## Interface
-- `[default.nix:imports]` NixOS module (`{ lib, ... }`) importing `./hardware-configuration.nix`, `../../core.nix`, `../../hardware.nix`, and `../../desktop.nix`.
-- `[default.nix:networking.hostName]` Overrides `networking.hostName` with `lib.mkForce "desktop"`.
+- `[default.nix:imports]` NixOS module (`{ ... }`) importing `./hardware-configuration.nix`, `../../core.nix`, `../../hardware.nix`, and `../../desktop.nix`.
+- `[default.nix:networking.hostName]` Sets `networking.hostName` to `"desktop"`.
 - `[default.nix:hardware.graphics]` Sets `hardware.graphics.enable = true` and `hardware.graphics.enable32Bit = true`.
 - `[hardware-configuration.nix:imports]` NixOS module (`{ config, lib, pkgs, modulesPath, ... }`) importing `(modulesPath + "/installer/scan/not-detected.nix")`.
 - `[hardware-configuration.nix:boot.initrd.availableKernelModules]` Sets `[ "nvme" "xhci_pci" "thunderbolt" "usbhid" ]`.
@@ -20,7 +20,7 @@ Host-specific NixOS composition and generated hardware declaration for the `desk
 - `[hardware-configuration.nix:hardware.cpu.amd.updateMicrocode]` Sets `lib.mkDefault config.hardware.enableRedistributableFirmware`.
 
 ## Invariants
-- `[default.nix:networking.hostName]` Hostname is forcibly pinned to `"desktop"` via `lib.mkForce`, overriding lower-priority definitions from shared `../../core.nix`.
+- `[default.nix:networking.hostName]` Pinned to `"desktop"` in `system/hosts/desktop/default.nix` alongside `laptop` in `system/default.nix`.
 - `[hardware-configuration.nix:fileSystems."/"]` Root filesystem requires LVM logical volume `/dev/mapper/nixos_vg-root` formatted as `ext4`.
 - `[hardware-configuration.nix:fileSystems."/boot"]` Boot filesystem requires `/dev/disk/by-uuid/66E6-7442` formatted as `vfat` with `fmask=0022` and `dmask=0022`.
 - `[hardware-configuration.nix:fileSystems."/media"]` Media filesystem requires `/dev/mapper/nixos_vg-media` formatted as `ext4`.

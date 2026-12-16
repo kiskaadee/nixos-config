@@ -16,7 +16,7 @@ graph TD
     FLAKE["flake.nix (Composition Root)"]
     FLAKE --> LAPTOP["nixosConfigurations.laptop"]
     FLAKE --> DESKTOP["nixosConfigurations.desktop"]
-    FLAKE --> CHECKS["checks.x86_64-linux (5 linters)"]
+    FLAKE --> CHECKS["checks.x86_64-linux (8 checks)"]
     FLAKE --> DEVSHELL["devShells.x86_64-linux.default"]
 
     LAPTOP --> SYS["system/ (NixOS Root Layer)"]
@@ -33,7 +33,7 @@ graph TD
 
 ### Repository Navigation
 
-*   [flake.nix](flake.nix) — Flake composition root defining inputs, host targets (`laptop`, `desktop`), 5 sandbox checks, and default `devShell`.
+*   [flake.nix](flake.nix) — Flake composition root defining inputs, host targets (`laptop`, `desktop`), 8 sandbox checks, and default `devShell`.
 *   [architecture.md](architecture.md) — Canonical system topology, flake contracts, layer responsibilities, invariants, side effects, and placement rules.
 *   [AGENTS.md](AGENTS.md) — Agent constitution, safety boundaries ("Build, Never Switch"), risk tiers, and validation matrix.
 *   [system/](system/README.md) — Privileged NixOS modules (`laptop` entrypoint in [system/default.nix](system/default.nix)):
