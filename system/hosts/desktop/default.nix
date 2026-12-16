@@ -1,7 +1,7 @@
 # 🖥️ Desktop System Configuration Entrypoint
 # Composes shared workstation modules for the desktop host (AMD Ryzen 7 255 / Radeon 780M + LVM).
 
-{ lib, ... }:
+{ ... }:
 
 {
   imports = [
@@ -12,7 +12,7 @@
   ];
 
   # Host identity
-  networking.hostName = lib.mkForce "desktop";
+  networking.hostName = "desktop";
 
   # AMD Radeon 780M (amdgpu) hardware graphics acceleration (Mesa / Vulkan)
   hardware.graphics = {

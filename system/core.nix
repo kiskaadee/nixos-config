@@ -15,8 +15,7 @@
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
-  # Host identity & networking
-  networking.hostName = "laptop";
+  # Networking
   networking.networkmanager.enable = true;
 
   # 🛡️ Dynamic Firewall for Trusted Home Wi-Fi

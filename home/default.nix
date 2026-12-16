@@ -1,5 +1,5 @@
 # 🏠 Home Manager Workstation Profile Entrypoint
-# User-level environment for kiskaadee on the laptop workstation.
+# User-level environment for kiskaadee across workstation hosts (laptop & desktop).
 
 { ... }:
 

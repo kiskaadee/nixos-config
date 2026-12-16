@@ -10,7 +10,7 @@
     pulse.enable = true;
   };
 
-  # 🔋 Laptop Power & Battery Management
+  # 🔋 Power & Battery Management
   services.power-profiles-daemon.enable = true;
   services.upower.enable = true;
 

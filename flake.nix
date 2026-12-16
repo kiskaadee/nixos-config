@@ -1,5 +1,5 @@
 {
-  description = "Kiskaadee's Declarative NixOS Laptop Workstation";
+  description = "Kiskaadee's Declarative NixOS Workstation Configurations (laptop & desktop)";
 
   # --- External Repositories & Flake Inputs ---
   inputs = {
@@ -66,6 +66,48 @@
   let
     system = "x86_64-linux";
     pkgs = nixpkgs.legacyPackages.${system};
+    lib = nixpkgs.lib;
+
+    mkWorkstation = { hostName, systemModule }:
+      lib.nixosSystem {
+        inherit system;
+        specialArgs = { inherit inputs; };
+        modules = [
+          systemModule
+          inputs.dank-greeter.nixosModules.default
+          inputs.dankcalendar.nixosModules.default
+
+          home-manager.nixosModules.home-manager {
+            home-manager.useGlobalPkgs = true;
+            home-manager.useUserPackages = true;
+            home-manager.backupFileExtension = "backup";
+            # ~/.ssh/config is kept as a user-owned regular file (see the
+            # de-symlink workaround), so HM hits an occupied .backup path.
+            home-manager.overwriteBackup = true;
+            home-manager.extraSpecialArgs = { inherit inputs hostName; };
+            home-manager.users.kiskaadee = {
+              imports = [
+                ./home
+                inputs.danksearch.homeModules.default
+              ];
+            };
+          }
+        ];
+      };
+
+    nixosConfigurations = {
+      # 💻 LAPTOP HOST (Mobile Workstation)
+      laptop = mkWorkstation {
+        hostName = "laptop";
+        systemModule = ./system;
+      };
+
+      # 🖥️ DESKTOP HOST (Main Workstation — AMD Radeon 780M + LVM)
+      desktop = mkWorkstation {
+        hostName = "desktop";
+        systemModule = ./system/hosts/desktop;
+      };
+    };
   in
   {
     # --- Linting, Formatting & Static Analysis Checks ---
@@ -77,6 +119,7 @@
       } ''
         echo "🐚 [ShellCheck] Checking shell scripts..."
         find ${self} -type f -name "*.sh" -exec shellcheck -s bash {} +
+        shellcheck -s bash ${self}/scripts/test
         echo "✅ [ShellCheck] All shell scripts passed!"
         touch $out
       '';
@@ -120,6 +163,68 @@
         echo "✅ [Pyright] All Python type checks passed!"
         touch $out
       '';
+
+      # Host specialization & SSH/Git scoping contract verification
+      host-contracts = let
+        laptopCfg = nixosConfigurations.laptop.config;
+        desktopCfg = nixosConfigurations.desktop.config;
+        laptopGitUrl = laptopCfg.home-manager.users.kiskaadee.programs.git.settings.url or {};
+        desktopGitUrl = desktopCfg.home-manager.users.kiskaadee.programs.git.settings.url or {};
+        laptopSshFile = pkgs.writeText "laptop-ssh-config" laptopCfg.home-manager.users.kiskaadee.home.file.".ssh/config".text;
+        desktopSshFile = pkgs.writeText "desktop-ssh-config" desktopCfg.home-manager.users.kiskaadee.home.file.".ssh/config".text;
+      in
+        assert lib.assertMsg (laptopCfg.networking.hostName == "laptop") "laptop hostName must equal 'laptop'";
+        assert lib.assertMsg (desktopCfg.networking.hostName == "desktop") "desktop hostName must equal 'desktop'";
+        assert lib.assertMsg desktopCfg.hardware.graphics.enable "desktop hardware.graphics.enable must be true";
+        assert lib.assertMsg desktopCfg.hardware.graphics.enable32Bit "desktop hardware.graphics.enable32Bit must be true";
+        assert lib.assertMsg (desktopCfg.fileSystems."/".device == "/dev/mapper/nixos_vg-root") "desktop root filesystem must use /dev/mapper/nixos_vg-root";
+        assert lib.assertMsg (builtins.hasAttr "ssh://git@gitea.roadtotech.me:2223/" laptopGitUrl) "laptop Git config must include gitea.roadtotech.me rewrite";
+        assert lib.assertMsg (!(builtins.hasAttr "ssh://git@gitea.roadtotech.me:2223/" desktopGitUrl)) "desktop Git config must omit gitea.roadtotech.me rewrite";
+        pkgs.runCommand "check-host-contracts" {} ''
+          echo "🖥️ [Host Contracts] Verifying laptop vs desktop SSH scoping..."
+          for h in "Host server-local" "Host server-remote" "Host gitea.roadtotech.me"; do
+            grep -Fq "$h" ${laptopSshFile}
+            if grep -Fq "$h" ${desktopSshFile}; then
+              echo "ERROR: '$h' leaked into desktop .ssh/config" >&2
+              exit 1
+            fi
+          done
+          for h in "Host laptop" "Host webos-tv" "Host phone" "Host tablet" "Host *"; do
+            grep -Fq "$h" ${laptopSshFile}
+            grep -Fq "$h" ${desktopSshFile}
+          done
+          echo "✅ [Host Contracts] All host-specialization contracts passed!"
+          touch $out
+        '';
+
+      # Tmux configuration syntax & binding check
+      tmux-conf = pkgs.runCommand "check-tmux-conf" {
+        nativeBuildInputs = [ pkgs.tmux ];
+      } ''
+        echo "🪟 [Tmux] Checking home/config/tmux.conf..."
+        sock="$TMPDIR/tmux-check.sock"
+        cleanup() { tmux -S "$sock" kill-server 2>/dev/null || true; }
+        trap cleanup EXIT
+        tmux -S "$sock" -f /dev/null new-session -d -s check
+        tmux -S "$sock" source-file ${self}/home/config/tmux.conf
+        root_keys=$(tmux -S "$sock" list-keys -T root)
+        for k in "M-Left" "M-Down" "M-Up" "M-Right" "M-S-Left" "M-S-Right"; do
+          grep -Fq "$k" <<< "$root_keys"
+        done
+        [ "$(tmux -S "$sock" show-options -sv set-clipboard)" = "on" ]
+        echo "✅ [Tmux] tmux.conf parsed and registered keybindings!"
+        touch $out
+      '';
+
+      # Niri KDL configuration validation
+      niri-kdl = pkgs.runCommand "check-niri-kdl" {
+        nativeBuildInputs = [ pkgs.niri ];
+      } ''
+        echo "📐 [Niri] Validating home/config/niri/config.kdl..."
+        HOME="$TMPDIR" XDG_RUNTIME_DIR="$TMPDIR" niri validate -c ${self}/home/config/niri/config.kdl
+        echo "✅ [Niri] KDL configuration is valid!"
+        touch $out
+      '';
     };
 
     # Declarative dev shell for editing the configuration repository
@@ -134,58 +239,6 @@
       };
     };
 
-    nixosConfigurations = {
-      # 💻 LAPTOP HOST (Mobile Workstation)
-      laptop = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
-        specialArgs = { inherit inputs; };
-        modules = [
-          ./system
-          inputs.dank-greeter.nixosModules.default
-          inputs.dankcalendar.nixosModules.default
-
-          home-manager.nixosModules.home-manager {
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            home-manager.backupFileExtension = "backup";
-            # ~/.ssh/config is kept as a user-owned regular file (see the
-            # de-symlink workaround), so HM hits an occupied .backup path.
-            home-manager.overwriteBackup = true;
-            home-manager.extraSpecialArgs = { inherit inputs; hostName = "laptop"; };
-            home-manager.users.kiskaadee = {
-              imports = [
-                ./home
-                inputs.danksearch.homeModules.default
-              ];
-            };
-          }
-        ];
-      };
-
-      # 🖥️ DESKTOP HOST (Main Workstation — AMD Radeon 780M + LVM)
-      desktop = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
-        specialArgs = { inherit inputs; };
-        modules = [
-          ./system/hosts/desktop
-          inputs.dank-greeter.nixosModules.default
-          inputs.dankcalendar.nixosModules.default
-
-          home-manager.nixosModules.home-manager {
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            home-manager.backupFileExtension = "backup";
-            home-manager.overwriteBackup = true;
-            home-manager.extraSpecialArgs = { inherit inputs; hostName = "desktop"; };
-            home-manager.users.kiskaadee = {
-              imports = [
-                ./home
-                inputs.danksearch.homeModules.default
-              ];
-            };
-          }
-        ];
-      };
-    };
+    inherit nixosConfigurations;
   };
 }

@@ -10,4 +10,7 @@
     ./hardware.nix
     ./desktop.nix
   ];
+
+  # Host identity
+  networking.hostName = "laptop";
 }

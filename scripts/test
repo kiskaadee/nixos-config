@@ -5,7 +5,12 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 echo "🐚 Running ShellCheck across shell scripts..."
-find . -type f -name "*.sh" -not -path "./.git/*" -exec shellcheck -s bash {} +
+if command -v shellcheck &>/dev/null; then
+    find . -type f -name "*.sh" -not -path "./.git/*" -exec shellcheck -s bash {} +
+    shellcheck -s bash scripts/test
+else
+    nix-shell -p shellcheck --run 'find . -type f -name "*.sh" -not -path "./.git/*" -exec shellcheck -s bash {} + && shellcheck -s bash scripts/test'
+fi
 echo "✅ ShellCheck passed!"
 
 echo "🌙 Checking Neovim Lua configuration (luacheck)..."

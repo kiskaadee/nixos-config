@@ -107,7 +107,7 @@ in
         init.defaultBranch = "main";
         merge.conflictstyle = "zdiff3";
         pull.rebase = true;
-
+      } // lib.optionalAttrs (hostName != "desktop") {
         url."ssh://git@gitea.roadtotech.me:2223/" = {
           insteadOf = [
             "https://gitea.roadtotech.me/"
