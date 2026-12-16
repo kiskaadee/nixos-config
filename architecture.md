@@ -127,8 +127,8 @@ graph TD
 | :--- | :--- | :--- |
 | **External Dependencies** | [`flake.nix`](flake.nix) | Flake inputs only; pin `inputs.nixpkgs.follows = "nixpkgs"` where applicable. |
 | **Kernel / Disks / Firmware** | `system/hardware-configuration.nix` / `system/hosts/<host>/hardware-configuration.nix` | Generated hardware scans. Do not manually restructure. |
-| **Host-Specific Overrides** | [`system/hosts/`](system/hosts/README.md) | Hostname overrides, host GPU/hardware flags composing shared `system/` modules. |
-| **Root OS / User Groups / Boot** | [`system/core.nix`](system/core.nix) | Bootloader, users, base host name, locale, firewall, `nix-ld`, `zramSwap`, `earlyoom`, SSH daemon. |
+| **Host-Specific Overrides** | [`system/hosts/`](system/hosts/README.md) | Host identity (`networking.hostName`), host GPU/hardware flags composing shared `system/` modules (`system/default.nix` for `laptop`, `system/hosts/<host>/` for others). |
+| **Root OS / User Groups / Boot** | [`system/core.nix`](system/core.nix) | Bootloader, users, locale, firewall, `nix-ld`, `zramSwap`, `earlyoom`, SSH daemon. |
 | **Machine Services & Peripherals** | [`system/hardware.nix`](system/hardware.nix) | Audio, power profiles, battery, Bluetooth, printing, scanning, Docker. |
 | **System Compositor & Greeter** | [`system/desktop.nix`](system/desktop.nix) | Niri enablement, `greetd`, `dux-shell` (DMS), `dank-calendar`, system fonts. |
 | **GUI Apps & Wayland Utilities** | [`home/desktop.nix`](home/desktop.nix) | Browsers, Zed, Alacritty, clipboard, screen capture tools, DankSearch. |

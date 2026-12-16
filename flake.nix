@@ -197,7 +197,7 @@
           touch $out
         '';
 
-      # Tmux configuration syntax & binding check
+      # Tmux configuration syntax, binding & SSH-guarded clipboard check
       tmux-conf = pkgs.runCommand "check-tmux-conf" {
         nativeBuildInputs = [ pkgs.tmux ];
       } ''
@@ -211,8 +211,25 @@
         for k in "M-Left" "M-Down" "M-Up" "M-Right" "M-S-Left" "M-S-Right"; do
           grep -Fq "$k" <<< "$root_keys"
         done
+        tmux -S "$sock" list-keys -T copy-mode-vi | grep -Eq 'copy-mode-vi +y +send-keys -X copy-pipe-and-cancel$'
         [ "$(tmux -S "$sock" show-options -sv set-clipboard)" = "on" ]
-        echo "✅ [Tmux] tmux.conf parsed and registered keybindings!"
+        env_vars=$(tmux -S "$sock" show-options -gv update-environment)
+        for v in WAYLAND_DISPLAY XDG_RUNTIME_DIR NIRI_SOCKET; do
+          grep -Fxq "$v" <<< "$env_vars"
+        done
+        copy_cmd=$(tmux -S "$sock" show-options -sv copy-command)
+        sh -n -c "$copy_cmd"
+        mkdir -p "$TMPDIR/bin"
+        printf '#!/bin/sh\ncat > "%s/clip"\n' "$TMPDIR" > "$TMPDIR/bin/wl-copy"
+        chmod +x "$TMPDIR/bin/wl-copy"
+        env -u SSH_CONNECTION PATH="$TMPDIR/bin:$PATH" WAYLAND_DISPLAY="wayland-1" sh -c "$copy_cmd" <<< "local-clip"
+        [ "$(cat "$TMPDIR/clip")" = "local-clip" ]
+        rm -f "$TMPDIR/clip"
+        PATH="$TMPDIR/bin:$PATH" WAYLAND_DISPLAY="wayland-1" SSH_CONNECTION="1.2.3.4 1234 5.6.7.8 22" sh -c "$copy_cmd" <<< "ssh-clip"
+        [ ! -e "$TMPDIR/clip" ]
+        env -u WAYLAND_DISPLAY -u SSH_CONNECTION PATH="$TMPDIR/bin:$PATH" sh -c "$copy_cmd" <<< "headless-clip"
+        [ ! -e "$TMPDIR/clip" ]
+        echo "✅ [Tmux] tmux.conf parsed and passed binding & clipboard guard checks!"
         touch $out
       '';
 

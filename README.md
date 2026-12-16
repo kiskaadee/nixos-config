@@ -111,7 +111,7 @@ cd ~/Config
 ```
 
 ### 2. Validate & Dry-Build
-Verify static checks (`shellcheck`, `luacheck`, `ruff-lint`, `ruff-format`, `pyright`) and dry-build target hosts without altering the running system:
+Verify all 8 flake checks (`shellcheck`, `luacheck`, `ruff-lint`, `ruff-format`, `pyright`, `host-contracts`, `tmux-conf`, `niri-kdl`) and dry-build target hosts without altering the running system:
 
 ```bash
 # Run all local linters + `nix flake check -L` (shell alias: `check`)
