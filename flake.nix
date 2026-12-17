@@ -120,6 +120,7 @@
         echo "🐚 [ShellCheck] Checking shell scripts..."
         find ${self} -type f -name "*.sh" -exec shellcheck -s bash {} +
         shellcheck -s bash ${self}/scripts/test
+        shellcheck -s bash ${self}/.githooks/pre-commit
         echo "✅ [ShellCheck] All shell scripts passed!"
         touch $out
       '';

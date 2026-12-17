@@ -44,7 +44,7 @@ Config/
 │   └── shell/                  # Modular bash source scripts (git, interactive, jump, quicklinks, secrets, todo, wayland)
 │
 ├── scripts/
-│   └── test                    # Unified local QA runner (ShellCheck, Luacheck, Ruff, Pyright, nix flake check -L)
+│   └── test                    # Unified local QA runner (nix flake check -L, plus optional --build host dry-builds)
 │
 └── docs/                       # Operational workflows and maintenance runbooks
 ```
@@ -89,9 +89,9 @@ graph TD
 - They differ in root system module (`./system` vs `./system/hosts/desktop`) and `home-manager.extraSpecialArgs.hostName` (`"laptop"` vs `"desktop"`).
 
 ### Static Checks & DevShell (`flake.nix:outputs.checks` & `devShells`)
-- `checks.x86_64-linux` runs 8 sandbox derivations validating `${self}`: `shellcheck` (`*.sh` and `scripts/test`, `-s bash`), `luacheck` (`home/config/nvim --globals vim`), `ruff-lint`, `ruff-format`, `pyright`, `host-contracts` (`laptop` vs `desktop` SSH/GPU/LVM invariants), `tmux-conf` (isolated `tmux source-file` binding/option check), and `niri-kdl` (`niri validate`).
+- `checks.x86_64-linux` runs 8 sandbox derivations validating `${self}`: `shellcheck` (`*.sh`, `scripts/test`, and `.githooks/pre-commit`, `-s bash`), `luacheck` (`home/config/nvim --globals vim`), `ruff-lint`, `ruff-format`, `pyright`, `host-contracts` (`laptop` vs `desktop` SSH/GPU/LVM invariants), `tmux-conf` (isolated `tmux source-file` binding/option check), and `niri-kdl` (`niri validate`).
 - `devShells.x86_64-linux.default` provides `shellcheck`, `luaPackages.luacheck`, `ruff`, and `pyright`.
-- [`scripts/test`](scripts/test) orchestrates ShellCheck, Luacheck, Ruff (`check --no-cache` and `format --check`), Pyright, and `nix flake check -L` locally with `set -euo pipefail`.
+- [`scripts/test`](scripts/test) runs `nix flake check -L` and supports `--build` to also dry-build both `laptop` and `desktop` NixOS toplevel derivations.
 
 ---
 
@@ -171,10 +171,9 @@ graph TD
 # Run flake sandbox checks
 nix flake check
 
-# Run local full QA suite (ShellCheck, Luacheck, Ruff, Pyright, nix flake check -L)
+# Run flake sandbox checks (`nix flake check -L`)
 ./scripts/test
 
-# Dry-build targets (never switch autonomously)
-nix build .#nixosConfigurations.laptop.config.system.build.toplevel --no-link
-nix build .#nixosConfigurations.desktop.config.system.build.toplevel --no-link
+# Run flake checks plus dry-build both targets (never switch autonomously)
+./scripts/test --build
 ```

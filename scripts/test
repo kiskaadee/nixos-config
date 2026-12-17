@@ -4,34 +4,34 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-echo "🐚 Running ShellCheck across shell scripts..."
-if command -v shellcheck &>/dev/null; then
-    find . -type f -name "*.sh" -not -path "./.git/*" -exec shellcheck -s bash {} +
-    shellcheck -s bash scripts/test
-else
-    nix-shell -p shellcheck --run 'find . -type f -name "*.sh" -not -path "./.git/*" -exec shellcheck -s bash {} + && shellcheck -s bash scripts/test'
-fi
-echo "✅ ShellCheck passed!"
+run_build=false
 
-echo "🌙 Checking Neovim Lua configuration (luacheck)..."
-if command -v luacheck &>/dev/null; then
-    luacheck home/config/nvim --globals vim
-else
-    nix-shell -p luaPackages.luacheck --run "luacheck home/config/nvim --globals vim"
-fi
-echo "✅ Lua checks passed!"
-
-echo "🐍 Running Python linters & type analysis (Ruff & Pyright)..."
-if command -v ruff &>/dev/null && command -v pyright &>/dev/null; then
-    ruff check --no-cache .
-    ruff format --check .
-    pyright .
-else
-    nix-shell -p ruff pyright --run "ruff check --no-cache . && ruff format --check . && pyright ."
-fi
-echo "✅ Python checks passed!"
+while (($# > 0)); do
+  case "$1" in
+    --build)
+      run_build=true
+      ;;
+    -h|--help)
+      echo "Usage: $0 [--build]"
+      echo "  --build  Also dry-build laptop and desktop NixOS toplevel derivations"
+      exit 0
+      ;;
+    *)
+      echo "Unknown option: $1" >&2
+      echo "Usage: $0 [--build]" >&2
+      exit 1
+      ;;
+  esac
+  shift
+done
 
 echo "❄️  Verifying NixOS flake & sandbox checks..."
 nix flake check -L
 
-echo "✨ All checks and static analyses passed successfully!"
+if [[ "$run_build" == true ]]; then
+  echo "🏗️  Dry-building workstation hosts (laptop & desktop)..."
+  nix build .#nixosConfigurations.laptop.config.system.build.toplevel --no-link
+  nix build .#nixosConfigurations.desktop.config.system.build.toplevel --no-link
+fi
+
+echo "✨ All checks passed successfully!"
