@@ -33,6 +33,7 @@ in
     yazi
     mpv
     gimp
+    adw-gtk3
     imagemagick
     eyed3
     ffmpeg
