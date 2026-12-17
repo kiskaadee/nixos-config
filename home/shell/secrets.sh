@@ -40,7 +40,7 @@ gh-token() {
 
 
 flarectl() {
-    local secrets_file="$HOME/Config/secrets.yaml"
+    local secrets_file="${CONFIG_SECRETS_FILE:-$HOME/Config/secrets.yaml}"
     if [[ -f "$secrets_file" ]] && command -v sops >/dev/null 2>&1; then
         CF_API_TOKEN=$(sops -d --extract '["cloudflare"]["api_token"]' "$secrets_file" 2>/dev/null) \
         CF_ACCOUNT_ID=$(sops -d --extract '["cloudflare"]["account_id"]' "$secrets_file" 2>/dev/null) \
@@ -51,7 +51,7 @@ flarectl() {
 }
 
 hostinger() {
-    local secrets_file="$HOME/Config/secrets.yaml"
+    local secrets_file="${CONFIG_SECRETS_FILE:-$HOME/Config/secrets.yaml}"
     if [[ -f "$secrets_file" ]] && command -v sops >/dev/null 2>&1; then
         HOSTINGER_API_TOKEN=$(sops -d --extract '["hostinger"]["api_token"]' "$secrets_file" 2>/dev/null) \
         command hostinger "$@"

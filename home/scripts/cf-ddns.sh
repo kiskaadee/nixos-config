@@ -65,7 +65,7 @@ fi
 
 # 1. Load Cloudflare credentials via SOPS if not already present in environment
 if [[ -z "${CF_API_TOKEN:-}" ]]; then
-  secrets_file="${HOME}/Config/secrets.yaml"
+  secrets_file="${CONFIG_SECRETS_FILE:-${HOME}/Config/secrets.yaml}"
   if [[ -f "${secrets_file}" ]] && command -v sops >/dev/null 2>&1; then
     CF_API_TOKEN="$(sops -d --extract '["cloudflare"]["api_token"]' "${secrets_file}")"
     export CF_API_TOKEN
@@ -111,12 +111,26 @@ for RECORD_NAME in "${TARGET_RECORDS[@]}"; do
 
   RECORD_ID="$(echo "${RECORD_INFO}" | jq -r '.ID')"
   CURRENT_IP="$(echo "${RECORD_INFO}" | jq -r '.Content')"
+  CURRENT_PROXIED="$(echo "${RECORD_INFO}" | jq -r '.Proxied')"
+  CURRENT_TTL="$(echo "${RECORD_INFO}" | jq -r '.TTL')"
 
   if [[ "${CURRENT_IP}" == "${NEW_IP}" ]]; then
-    echo "✓ ${RECORD_NAME} is already up to date (${CURRENT_IP})."
+    echo "✓ ${RECORD_NAME} is already up to date (${CURRENT_IP}, proxied=${CURRENT_PROXIED})."
   else
-    echo "Updating ${RECORD_NAME}: ${CURRENT_IP} -> ${NEW_IP}..."
-    flarectl dns update --zone "${ZONE}" --id "${RECORD_ID}" --content "${NEW_IP}"
+    UPDATE_ARGS=(
+      dns update
+      --zone "${ZONE}"
+      --id "${RECORD_ID}"
+      --content "${NEW_IP}"
+    )
+    if [[ "${CURRENT_TTL}" =~ ^[0-9]+$ && "${CURRENT_TTL}" -gt 0 ]]; then
+      UPDATE_ARGS+=(--ttl "${CURRENT_TTL}")
+    fi
+    if [[ "${CURRENT_PROXIED}" == "true" ]]; then
+      UPDATE_ARGS+=(--proxy)
+    fi
+    echo "Updating ${RECORD_NAME}: ${CURRENT_IP} -> ${NEW_IP} (proxied=${CURRENT_PROXIED}, ttl=${CURRENT_TTL})..."
+    flarectl "${UPDATE_ARGS[@]}"
     echo "✓ ${RECORD_NAME} updated successfully."
     UPDATED=1
   fi
