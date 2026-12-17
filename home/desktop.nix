@@ -52,6 +52,7 @@ in
     inkscape
     libreoffice
     mpv
+    tauon
     gimp
     adw-gtk3
     system-config-printer
