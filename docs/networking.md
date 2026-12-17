@@ -6,7 +6,7 @@ This document details network management, OpenSSH client infrastructure, and rem
 
 ## 1. Local Network Stack: NetworkManager
 
-The workstation manages network interfaces, Wi-Fi connections, and DNS via **NetworkManager** declared in [`system/core.nix`](../system/core.nix) (with per-host `networking.hostName` set in [`system/default.nix`](../system/default.nix) for `"laptop"` and [`system/hosts/desktop/default.nix`](../system/hosts/desktop/default.nix) for `"desktop"`):
+The workstation manages network interfaces, Wi-Fi connections, and DNS via **NetworkManager** declared in [`system/core.nix`](../system/core.nix) (with per-host `networking.hostName` set in [`system/hosts/laptop/default.nix`](../system/hosts/laptop/default.nix) for `"laptop"` and [`system/hosts/desktop/default.nix`](../system/hosts/desktop/default.nix) for `"desktop"`):
 
 ```nix
 networking.networkmanager.enable = true;

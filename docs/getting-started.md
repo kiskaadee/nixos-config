@@ -19,7 +19,7 @@ This document is the operational procedure for bootstrapping a workstation host 
 
 > [!NOTE]
 > **Example Reference Partitioning Layout**
-> The following partitioning recipe is a standard reference layout for a clean NVMe drive. If recovering an existing drive, or using Btrfs, ZFS, or LUKS encryption, adjust partition identifiers and mount existing subvolumes/filesystems accordingly. The actual filesystem UUIDs and mount options will be captured into `system/hardware-configuration.nix` (`laptop`) or `system/hosts/desktop/hardware-configuration.nix` (`desktop`) in the next step.
+> The following partitioning recipe is a standard reference layout for a clean NVMe drive. If recovering an existing drive, or using Btrfs, ZFS, or LUKS encryption, adjust partition identifiers and mount existing subvolumes/filesystems accordingly. The actual filesystem UUIDs and mount options will be captured into `system/hosts/laptop/hardware-configuration.nix` (`laptop`) or `system/hosts/desktop/hardware-configuration.nix` (`desktop`) in the next step.
 
 Assuming NVMe target drive `/dev/nvme0n1`:
 
@@ -57,7 +57,7 @@ git clone https://github.com/kiskaadee/nixos-config.git /mnt/etc/nixos
 
 # Replace the target host hardware configuration with the generated one:
 # For laptop:
-cp /mnt/etc/nixos/hardware-configuration.nix /mnt/etc/nixos/system/hardware-configuration.nix
+cp /mnt/etc/nixos/hardware-configuration.nix /mnt/etc/nixos/system/hosts/laptop/hardware-configuration.nix
 # For desktop:
 cp /mnt/etc/nixos/hardware-configuration.nix /mnt/etc/nixos/system/hosts/desktop/hardware-configuration.nix
 ```
