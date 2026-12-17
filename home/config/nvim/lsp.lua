@@ -37,14 +37,6 @@ if vim.lsp.config then
   vim.lsp.config('marksman', {})
   vim.lsp.enable('marksman')
 
-  -- KDL LSP: kdl-lsp (KDL Language Server for Niri configs)
-  vim.lsp.config('kdl_lsp', {
-    cmd = { 'kdl-lsp' },
-    filetypes = { 'kdl' },
-    root_markers = { '.git' },
-  })
-  vim.lsp.enable('kdl_lsp')
-
   -- HTML LSP: vscode-html-language-server
   vim.lsp.config('html', {})
   vim.lsp.enable('html')
