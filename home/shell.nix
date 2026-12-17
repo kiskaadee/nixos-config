@@ -175,6 +175,11 @@ in
           User = "kiskaadee";
           Port = 22;
         };
+        desktop = {
+          HostName = "192.168.1.36";
+          User = "kiskaadee";
+          Port = 22;
+        };
         "webos-tv" = {
           HostName = "192.168.1.11";
           User = "prisoner";
@@ -197,12 +202,7 @@ in
           IdentityFile = "~/.ssh/id_ed25519";
           IdentitiesOnly = true;
         };
-      } // lib.optionalAttrs (hostName != "desktop") {
-        server-local = {
-          User = "operator";
-          HostName = "192.168.1.36";
-          Port = 22;
-        };
+      } // lib.optionalAttrs (hostName == "laptop") {
         server-remote = {
           User = "operator";
           HostName = "roadtotech.me";

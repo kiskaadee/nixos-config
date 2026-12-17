@@ -178,14 +178,14 @@
         assert lib.assertMsg (desktopCfg.fileSystems."/".device == "/dev/mapper/nixos_vg-root") "desktop root filesystem must use /dev/mapper/nixos_vg-root";
         pkgs.runCommand "check-host-contracts" {} ''
           echo "🖥️ [Host Contracts] Verifying laptop vs desktop SSH scoping..."
-          for h in "Host server-local" "Host server-remote"; do
+          for h in "Host server-remote"; do
             grep -Fq "$h" ${laptopSshFile}
             if grep -Fq "$h" ${desktopSshFile}; then
               echo "ERROR: '$h' leaked into desktop .ssh/config" >&2
               exit 1
             fi
           done
-          for h in "Host laptop" "Host webos-tv" "Host phone" "Host tablet" "Host *"; do
+          for h in "Host laptop" "Host desktop" "Host webos-tv" "Host phone" "Host tablet" "Host *"; do
             grep -Fq "$h" ${laptopSshFile}
             grep -Fq "$h" ${desktopSshFile}
           done
