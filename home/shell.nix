@@ -74,6 +74,21 @@ let
     ];
     text = builtins.readFile ./scripts/gh-check-token.sh;
   };
+
+  # Unified Epson scanner (SANE) & printer (CUPS) CLI wrapper
+  epsonCli = pkgs.writeShellApplication {
+    name = "epson";
+    runtimeInputs = with pkgs; [
+      bash
+      coreutils
+      gnugrep
+      gnused
+      sane-backends
+      cups
+      poppler-utils
+    ];
+    text = builtins.readFile ./scripts/epson.sh;
+  };
 in
 {
   home.packages = [
@@ -82,6 +97,7 @@ in
     transcribeCli
     cfDdns
     ghCheckToken
+    epsonCli
     inputs.dgop.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
@@ -270,6 +286,7 @@ in
         nfc = "nix flake check -L";
         ff = "fastfetch --logo none";
         p3 = "python3";
+        scan = "epson scan";
 
         # System Navigation
         ".." = "cd ..";
