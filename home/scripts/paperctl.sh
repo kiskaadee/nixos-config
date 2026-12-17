@@ -4,8 +4,8 @@
 
 set -euo pipefail
 
-DEFAULT_SCAN_DIR="${PRINTCTL_SCAN_DIR:-$HOME/Pictures/Scans}"
-CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/printctl"
+DEFAULT_SCAN_DIR="${PAPERCTL_SCAN_DIR:-$HOME/Pictures/Scans}"
+CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/paperctl"
 SCANNER_CACHE_FILE="$CACHE_DIR/scanner-device"
 QUIET=0
 TMP_CLEANUP_DIR=""
@@ -34,7 +34,7 @@ log_err() {
 
 show_main_help() {
   cat << 'EOF'
-Usage: printctl <command> [OPTIONS]
+Usage: paperctl <command> [OPTIONS]
 
 Unified CLI for Epson scanning (SANE), printing (CUPS), and device health checks.
 
@@ -45,30 +45,30 @@ Commands:
                      Aliases: check, health
 
 Environment Overrides:
-  PRINTCTL_SCAN_DIR     Default scan output directory (default: ~/Pictures/Scans)
-  PRINTCTL_SCAN_DEVICE  Explicit SANE scanner device URI (bypasses discovery/cache)
-  PRINTCTL_PRINTER      Default CUPS printer queue name
+  PAPERCTL_SCAN_DIR     Default scan output directory (default: ~/Pictures/Scans)
+  PAPERCTL_SCAN_DEVICE  Explicit SANE scanner device URI (bypasses discovery/cache)
+  PAPERCTL_PRINTER      Default CUPS printer queue name
 
 Examples:
-  printctl scan
-  printctl scan -n contrato -m gray
-  printctl scan --multi -o ~/Documents/packet.pdf
-  printctl print --list
-  printctl print -n 2 --gray document.pdf
-  printctl status
+  paperctl scan
+  paperctl scan -n contrato -m gray
+  paperctl scan --multi -o ~/Documents/packet.pdf
+  paperctl print --list
+  paperctl print -n 2 --gray document.pdf
+  paperctl status
 EOF
 }
 
 show_scan_help() {
   cat << 'EOF'
-Usage: printctl scan [OPTIONS]
+Usage: paperctl scan [OPTIONS]
 
 Scan page(s) from the Epson scanner (default: 300 DPI Color PDF to ~/Pictures/Scans).
 Prints only the final saved file path to stdout; status messages go to stderr.
 
 Options:
   -o, --output <path|dir>  Exact output file path or target directory
-                           (default: $PRINTCTL_SCAN_DIR or ~/Pictures/Scans)
+                           (default: $PAPERCTL_SCAN_DIR or ~/Pictures/Scans)
   -n, --name <prefix>      Filename prefix for timestamped output
                            (<prefix>-YYYYMMDD-HHMMSS.<ext>; default: scan)
   -f, --format <fmt>       Output format: pdf, png, jpeg (jpg), tiff (tif), pnm
@@ -84,16 +84,16 @@ Options:
   -h, --help               Show this help message and exit
 
 Examples:
-  printctl scan
-  printctl scan -n invoice -m gray -r 150
-  printctl scan --multi -n taxes
-  printctl scan -o ~/Documents/receipt.png
+  paperctl scan
+  paperctl scan -n invoice -m gray -r 150
+  paperctl scan --multi -n taxes
+  paperctl scan -o ~/Documents/receipt.png
 EOF
 }
 
 show_print_help() {
   cat << 'EOF'
-Usage: printctl print [OPTIONS] [FILE...]
+Usage: paperctl print [OPTIONS] [FILE...]
 
 Submit files to CUPS or inspect/cancel print queues.
 
@@ -101,7 +101,7 @@ Options:
       --list, --printers   Show CUPS default destination, printer queues, and URIs
       --queue, --jobs      Show active print jobs (optionally filtered by -P)
       --cancel <id|all>    Cancel a job ID or 'all' jobs (scoped to -P if given)
-  -P, --printer <queue>    Target CUPS printer queue (default: $PRINTCTL_PRINTER or CUPS default)
+  -P, --printer <queue>    Target CUPS printer queue (default: $PAPERCTL_PRINTER or CUPS default)
   -n, --copies <N>         Number of copies (positive integer)
   -p, --pages <range>      Page range(s), e.g. 1-3,5
       --gray               Print in grayscale (ColorModel=Gray)
@@ -113,22 +113,22 @@ Options:
   -h, --help               Show this help message and exit
 
 Examples:
-  printctl print --list
-  printctl print --queue
-  printctl print --cancel all
-  printctl print -n 2 --gray --fit report.pdf
+  paperctl print --list
+  paperctl print --queue
+  paperctl print --cancel all
+  paperctl print -n 2 --gray --fit report.pdf
 EOF
 }
 
 show_status_help() {
   cat << 'EOF'
-Usage: printctl status [OPTIONS]
+Usage: paperctl status [OPTIONS]
 
 Verify live Epson scanner (SANE) and printer (CUPS + LAN IPP) availability.
 
 Options:
       --refresh            Force fresh SANE scanner discovery instead of using cache
-  -P, --printer <queue>    Target CUPS printer queue (default: $PRINTCTL_PRINTER or CUPS default)
+  -P, --printer <queue>    Target CUPS printer queue (default: $PAPERCTL_PRINTER or CUPS default)
   -h, --help               Show this help message and exit
 EOF
 }
@@ -187,8 +187,8 @@ resolve_scanner_device() {
     return 0
   fi
 
-  if [[ -n "${PRINTCTL_SCAN_DEVICE:-}" ]]; then
-    printf '%s\n' "$PRINTCTL_SCAN_DEVICE"
+  if [[ -n "${PAPERCTL_SCAN_DEVICE:-}" ]]; then
+    printf '%s\n' "$PAPERCTL_SCAN_DEVICE"
     return 0
   fi
 
@@ -211,7 +211,7 @@ resolve_scanner_device() {
     return 0
   fi
 
-  log_err "No Epson scanner found. Check power/Wi-Fi or run 'printctl scan --list'."
+  log_err "No Epson scanner found. Check power/Wi-Fi or run 'paperctl scan --list'."
   return 1
 }
 
@@ -494,8 +494,8 @@ resolve_cups_printer() {
     return 0
   fi
 
-  if [[ -n "${PRINTCTL_PRINTER:-}" ]]; then
-    printf '%s\n' "$PRINTCTL_PRINTER"
+  if [[ -n "${PAPERCTL_PRINTER:-}" ]]; then
+    printf '%s\n' "$PAPERCTL_PRINTER"
     return 0
   fi
 
@@ -511,7 +511,7 @@ resolve_cups_printer() {
 
 cmd_print() {
   local action="print"
-  local printer="${PRINTCTL_PRINTER:-}"
+  local printer="${PAPERCTL_PRINTER:-}"
   local copies=""
   local page_range=""
   local color_mode=""
@@ -766,12 +766,12 @@ cmd_status() {
   local printer_ok=0
 
   # 1. Scanner (SANE)
-  if [[ -n "${PRINTCTL_SCAN_DEVICE:-}" ]]; then
-    if probe_scanner_device "$PRINTCTL_SCAN_DEVICE"; then
-      printf '[OK]   Scanner (SANE): %s (PRINTCTL_SCAN_DEVICE)\n' "$PRINTCTL_SCAN_DEVICE"
+  if [[ -n "${PAPERCTL_SCAN_DEVICE:-}" ]]; then
+    if probe_scanner_device "$PAPERCTL_SCAN_DEVICE"; then
+      printf '[OK]   Scanner (SANE): %s (PAPERCTL_SCAN_DEVICE)\n' "$PAPERCTL_SCAN_DEVICE"
       scanner_ok=1
     else
-      printf '[FAIL] Scanner (SANE): %s unreachable\n' "$PRINTCTL_SCAN_DEVICE"
+      printf '[FAIL] Scanner (SANE): %s unreachable\n' "$PAPERCTL_SCAN_DEVICE"
     fi
   else
     local used_cache=0
