@@ -38,7 +38,7 @@ end
 -- Python Debugging (via debugpy)
 dap.adapters.python = {
   type = 'executable',
-  command = 'python',
+  command = 'python3',
   args = { '-m', 'debugpy.adapter' },
 }
 
@@ -53,7 +53,7 @@ dap.configurations.python = {
       if venv ~= vim.NIL and venv ~= '' then
         return venv .. '/bin/python'
       end
-      return '/usr/bin/python'
+      return vim.fn.exepath('python3')
     end,
   },
 }
@@ -80,21 +80,3 @@ dap.configurations.rust = {
     stopOnEntry = false,
   },
 }
-
--- JavaScript / TypeScript Debugging (via node / pwa-node)
-dap.adapters.node2 = {
-  type = 'executable',
-  command = 'node',
-  args = { vim.fn.stdpath('data') .. '/mason/packages/node-debug2-adapter/out/src/nodeDebug.js' },
-}
-
-dap.configurations.javascript = {
-  {
-    name = 'Launch Node File',
-    type = 'node2',
-    request = 'launch',
-    program = '${file}',
-    cwd = '${workspaceFolder}',
-  },
-}
-dap.configurations.typescript = dap.configurations.javascript

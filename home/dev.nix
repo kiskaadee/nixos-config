@@ -110,6 +110,12 @@ let
       mainProgram = "vp";
     };
   };
+
+  # Expose codelldb adapter binary from the vscode-lldb extension
+  codelldb = pkgs.runCommand "codelldb" { } ''
+    mkdir -p $out/bin
+    ln -s ${pkgs.vscode-extensions.vadimcn.vscode-lldb}/share/vscode/extensions/vadimcn.vscode-lldb/adapter/codelldb $out/bin/codelldb
+  '';
 in
 {
   # Neovim CLI & IDE Editor Configuration
@@ -184,11 +190,13 @@ in
     rustfmt
     clippy
     rust-analyzer
+    codelldb
     gcc
 
     # Python Package Runner & Toolchain (LSPs/linters managed per-project)
     (python3.withPackages (ps: [
       ps.pyyaml
+      ps.debugpy
     ]))
     uv
 
