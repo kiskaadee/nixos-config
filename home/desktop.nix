@@ -4,9 +4,31 @@
 { inputs, pkgs, ... }:
 
 let
-  # Declaratively compile local scripts as user utility packages
-  bundleProject = pkgs.writeScriptBin "bundle-project" (builtins.readFile ./scripts/bundle_project.py);
-  recordScript = pkgs.writeScriptBin "record" (builtins.readFile ./scripts/record.sh);
+  # Declaratively compile local scripts as hermetic user utility packages
+  bundleProject = pkgs.writeShellApplication {
+    name = "bundle-project";
+    runtimeInputs = with pkgs; [ eza ];
+    text = ''
+      exec ${pkgs.python3}/bin/python3 ${./scripts/bundle_project.py} "$@"
+    '';
+  };
+  recordScript = pkgs.writeShellApplication {
+    name = "record";
+    runtimeInputs = with pkgs; [
+      wf-recorder
+      slurp
+      niri
+      jq
+      wireplumber
+      libnotify
+      procps
+      coreutils
+      gnused
+      gnugrep
+      gawk
+    ];
+    text = builtins.readFile ./scripts/record.sh;
+  };
 in
 {
   home.packages = with pkgs; [
