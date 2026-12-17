@@ -124,11 +124,6 @@
           "name": "ruff"
         }
       }
-    },
-    "KDL": {
-      "language_servers": [
-        "kdl-lsp"
-      ]
     }
   }
 }
