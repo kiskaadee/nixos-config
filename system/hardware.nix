@@ -53,6 +53,9 @@
     ];
   };
 
+  # 💾 Removable Storage & Disk Management (USB / external drives via Polkit)
+  services.udisks2.enable = true;
+
   # 🐳 Virtualisation / Docker container daemon
   virtualisation.docker.enable = true;
 }

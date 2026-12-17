@@ -37,6 +37,9 @@
 
   xdg.portal.config.niri."org.freedesktop.impl.portal.FileChooser" = [ "dfiles" ];
 
+  # Virtual filesystem support for dux-files (SFTP, SMB, MTP, Trash, network locations)
+  services.gvfs.enable = true;
+
   # Greetd base service configuration
   services.greetd = {
     enable = true;

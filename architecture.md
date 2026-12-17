@@ -25,8 +25,8 @@ Config/
 │
 ├── system/                     # NixOS system-level configuration (root / privileged)
 │   ├── core.nix                # Base OS: boot, NetworkManager, OpenSSH, nix-ld, zramSwap, earlyoom, clamav updater
-│   ├── hardware.nix            # Machine services & peripherals: PipeWire, power, Bluetooth, printing, Avahi, SANE, Docker
-│   ├── desktop.nix             # Desktop stack: Niri, dux-shell (DMS), dank-greeter, dank-calendar, greetd, fonts
+│   ├── hardware.nix            # Machine services & peripherals: PipeWire, power, Bluetooth, printing, Avahi, SANE, UDisks2, Docker
+│   ├── desktop.nix             # Desktop stack: Niri, dux-shell (DMS), dank-greeter, dank-calendar, dux-files, GVfs, greetd, fonts
 │   └── hosts/                  # Per-host NixOS entrypoints
 │       ├── laptop/
 │       │   ├── default.nix     # Laptop entrypoint (hostName = "laptop", fprintd)
@@ -107,8 +107,8 @@ graph TD
 - **Role**: Contains all machine-level declarations requiring root privileges, supplying shared modules composed by per-host entrypoints under `system/hosts/`.
 - **Components**:
   - `core.nix`: Bootloader (`systemd-boot`), NetworkManager, time zone (`America/Bogota`), locale (`en_US.UTF-8`), main user account (`kiskaadee`), dynamic binary support (`nix-ld`), `zramSwap`, `earlyoom`, `clamav.updater`, workstation OpenSSH (`PermitRootLogin = "no"`), and `cups-pk-helper`.
-  - `hardware.nix`: Machine services & peripherals (`power-profiles-daemon`, `upower`, `brightnessctl`), PipeWire audio, Bluetooth/Blueman, Epson/Gutenprint CUPS printing, Avahi mDNS (`openFirewall = true`), SANE (`epsonscan2` with non-free plugins, `sane-airscan`), and Docker runtime.
-  - `desktop.nix`: Niri window manager enablement, `dux-shell` (`inputs.dms` systemd daemon), `dms-greeter`, `dank-calendar`, `dux-files` (with `FileChooser` portal), `greetd` with GNOME Keyring PAM unlock, system fonts (`Inter`, `Fira Code`, `JetBrains Mono`, `Roboto Mono`), and Wayland/Qt session variables (`NIXOS_OZONE_WL = "1"`, `QT_QPA_PLATFORMTHEME = "xdgdesktopportal"`).
+  - `hardware.nix`: Machine services & peripherals (`power-profiles-daemon`, `upower`, `brightnessctl`), PipeWire audio, Bluetooth/Blueman, Epson/Gutenprint CUPS printing, Avahi mDNS (`openFirewall = true`), SANE (`epsonscan2` with non-free plugins, `sane-airscan`), `udisks2` removable storage management, and Docker runtime.
+  - `desktop.nix`: Niri window manager enablement, `dux-shell` (`inputs.dms` systemd daemon), `dms-greeter`, `dank-calendar`, `dux-files` (with `FileChooser` portal), `gvfs` virtual filesystems, `greetd` with GNOME Keyring PAM unlock, system fonts (`Inter`, `Fira Code`, `JetBrains Mono`, `Roboto Mono`), and Wayland/Qt session variables (`NIXOS_OZONE_WL = "1"`, `QT_QPA_PLATFORMTHEME = "xdgdesktopportal"`).
   - `hosts/laptop/`: Laptop NixOS entrypoint (`default.nix` setting `networking.hostName = "laptop"` and `services.fprintd.enable = true`) plus generated Intel/UUID `hardware-configuration.nix`.
   - `hosts/desktop/`: Desktop NixOS entrypoint (`default.nix` setting `networking.hostName = "desktop"` and enabling 32/64-bit `hardware.graphics` for AMD Radeon 780M) plus generated LVM/AMD `hardware-configuration.nix`.
 
@@ -161,7 +161,7 @@ graph TD
 
 ## Runtime & Activation Side Effects
 
-- **Host System Activation (`system/`)**: Modifies UEFI NVRAM (`systemd-boot`), mounts hardware UUID/LVM filesystems, opens SSH (port 22) and Avahi mDNS firewall ports, activates `zramSwap`, and runs privileged daemons (PipeWire, Bluetooth, CUPS, SANE, Docker, EarlyOOM, ClamAV database updater, `greetd`, `dux-shell`, `dank-calendar`).
+- **Host System Activation (`system/`)**: Modifies UEFI NVRAM (`systemd-boot`), mounts hardware UUID/LVM filesystems, opens SSH (port 22) and Avahi mDNS firewall ports, activates `zramSwap`, and runs privileged daemons (PipeWire, Bluetooth, CUPS, SANE, UDisks2, GVfs, Docker, EarlyOOM, ClamAV database updater, `greetd`, `dux-shell`, `dank-calendar`).
 - **User Environment & Background Services (`home/`)**: Symlinks dotfiles (backing up and overwriting `.backup` conflicts), runs DankSearch on loopback `127.0.0.1:43654`, runs the persistent 15-minute `corazoncp-drive-sync` user timer, auto-updates `tealdeer` caches, and provides interactive CLI utilities performing on-demand SOPS decryption, Whisper model downloads, Wayland screen capture/clipboard writes, and Git/Tmux automation.
 - **Verification & Build Store (`flake.nix`, `scripts/test`)**: Realizes linters and sandbox check derivations into the Nix store without mutating repository source files.
 
