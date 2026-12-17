@@ -82,6 +82,7 @@ in
     transcribeCli
     cfDdns
     ghCheckToken
+    inputs.dgop.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
   programs = {
@@ -292,7 +293,6 @@ in
         nix-switch = "sudo nixos-rebuild switch --flake ~/Config#$(hostname)";
         sys = "dgop";
         wifi = "nmtui";
-        lock = "hyprlock";
 
         # Audio Control
         vol1 = "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.2";
