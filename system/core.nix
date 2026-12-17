@@ -76,11 +76,6 @@
   # System-wide administrative tools
   environment.systemPackages = with pkgs; [
     cups-pk-helper
-    system-config-printer
-    simple-scan
-    rclone
-    sops
-    age
   ];
 
   # Compatibility state version

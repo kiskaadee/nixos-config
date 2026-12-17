@@ -54,6 +54,8 @@ in
     mpv
     gimp
     adw-gtk3
+    system-config-printer
+    simple-scan
     imagemagick
     eyed3
     ffmpeg

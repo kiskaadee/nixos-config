@@ -207,6 +207,7 @@ in
     arp-scan         # ARP packet scanner
 
     # File & Archive Utilities
+    rclone
     wget
     zip
     unzip
