@@ -147,7 +147,7 @@ in
           ];
         }
         {
-          path = "/home/kiskaadee/Repos";
+          path = "/home/kiskaadee/Projects";
           max_depth = 6;
           exclude_hidden = true;
           extract_exif = false;
