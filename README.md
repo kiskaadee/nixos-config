@@ -106,7 +106,7 @@ sudo nixos-rebuild switch --flake ~/Config#desktop
 *   [System Lifecycle & Rebuilds](docs/system-lifecycle.md) — Rebuild pipeline, generations, bootloader rollback, and garbage collection.
 *   [Desktop Environment (Niri + DMS)](docs/desktop.md) — Compositor stack, declarative vs runtime state boundary, and shortcut reference.
 *   [Secrets Management (SOPS + age)](docs/secrets.md) — On-demand operator decryption, agent secret isolation, and `age` key recovery.
-*   [Networking & Remote Access](docs/networking.md) — NetworkManager, trusted-Wi-Fi firewall, OpenSSH, and client profiles.
+*   [Networking & Remote Access](docs/networking.md) — NetworkManager, firewall, OpenSSH, and client profiles.
 
 ### Reference Manuals
 *   [Tmux Terminal Multiplexer](docs/reference/tmux.md) — Sessionizer workflows, layouts, and navigation keybindings.
