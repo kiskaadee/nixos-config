@@ -24,7 +24,9 @@ fi
 nix() {
     local token=""
     if declare -F _get_nix_gh_token >/dev/null 2>&1; then
-        token=$(_get_nix_gh_token)
+        _get_nix_gh_token >/dev/null
+        # shellcheck disable=SC2154
+        token="${__NIX_GH_TOKEN:-}"
     fi
 
     if [[ -n "$token" ]]; then
