@@ -164,12 +164,10 @@
         touch $out
       '';
 
-      # Host specialization & SSH/Git scoping contract verification
+      # Host specialization & SSH scoping contract verification
       host-contracts = let
         laptopCfg = nixosConfigurations.laptop.config;
         desktopCfg = nixosConfigurations.desktop.config;
-        laptopGitUrl = laptopCfg.home-manager.users.kiskaadee.programs.git.settings.url or {};
-        desktopGitUrl = desktopCfg.home-manager.users.kiskaadee.programs.git.settings.url or {};
         laptopSshFile = pkgs.writeText "laptop-ssh-config" laptopCfg.home-manager.users.kiskaadee.home.file.".ssh/config".text;
         desktopSshFile = pkgs.writeText "desktop-ssh-config" desktopCfg.home-manager.users.kiskaadee.home.file.".ssh/config".text;
       in
@@ -178,11 +176,9 @@
         assert lib.assertMsg desktopCfg.hardware.graphics.enable "desktop hardware.graphics.enable must be true";
         assert lib.assertMsg desktopCfg.hardware.graphics.enable32Bit "desktop hardware.graphics.enable32Bit must be true";
         assert lib.assertMsg (desktopCfg.fileSystems."/".device == "/dev/mapper/nixos_vg-root") "desktop root filesystem must use /dev/mapper/nixos_vg-root";
-        assert lib.assertMsg (builtins.hasAttr "ssh://git@gitea.roadtotech.me:2223/" laptopGitUrl) "laptop Git config must include gitea.roadtotech.me rewrite";
-        assert lib.assertMsg (!(builtins.hasAttr "ssh://git@gitea.roadtotech.me:2223/" desktopGitUrl)) "desktop Git config must omit gitea.roadtotech.me rewrite";
         pkgs.runCommand "check-host-contracts" {} ''
           echo "🖥️ [Host Contracts] Verifying laptop vs desktop SSH scoping..."
-          for h in "Host server-local" "Host server-remote" "Host gitea.roadtotech.me"; do
+          for h in "Host server-local" "Host server-remote"; do
             grep -Fq "$h" ${laptopSshFile}
             if grep -Fq "$h" ${desktopSshFile}; then
               echo "ERROR: '$h' leaked into desktop .ssh/config" >&2

@@ -89,7 +89,7 @@ graph TD
 - They differ in root system module (`./system` vs `./system/hosts/desktop`) and `home-manager.extraSpecialArgs.hostName` (`"laptop"` vs `"desktop"`).
 
 ### Static Checks & DevShell (`flake.nix:outputs.checks` & `devShells`)
-- `checks.x86_64-linux` runs 8 sandbox derivations validating `${self}`: `shellcheck` (`*.sh` and `scripts/test`, `-s bash`), `luacheck` (`home/config/nvim --globals vim`), `ruff-lint`, `ruff-format`, `pyright`, `host-contracts` (`laptop` vs `desktop` SSH/Git/GPU/LVM invariants), `tmux-conf` (isolated `tmux source-file` binding/option check), and `niri-kdl` (`niri validate`).
+- `checks.x86_64-linux` runs 8 sandbox derivations validating `${self}`: `shellcheck` (`*.sh` and `scripts/test`, `-s bash`), `luacheck` (`home/config/nvim --globals vim`), `ruff-lint`, `ruff-format`, `pyright`, `host-contracts` (`laptop` vs `desktop` SSH/GPU/LVM invariants), `tmux-conf` (isolated `tmux source-file` binding/option check), and `niri-kdl` (`niri validate`).
 - `devShells.x86_64-linux.default` provides `shellcheck`, `luaPackages.luacheck`, `ruff`, and `pyright`.
 - [`scripts/test`](scripts/test) orchestrates ShellCheck, Luacheck, Ruff (`check --no-cache` and `format --check`), Pyright, and `nix flake check -L` locally with `set -euo pipefail`.
 
@@ -115,7 +115,7 @@ graph TD
 - **Components**:
   - `default.nix`: Root user environment declaration (`kiskaadee`, `/home/kiskaadee`, `home.stateVersion = "26.05"`, session search paths `~/.cargo/bin` and `~/.local/bin`).
   - `desktop.nix`: Graphical productivity tools (Zen Browser, Firefox, VS Code, Zed, Antigravity GUI/IDE, `opencode-desktop`, AnyDesk, Obsidian, Okular, Inkscape, LibreOffice, MPV, GIMP, `adw-gtk3`), `dux-files` default directory MIME association, Wayland screen capture/clipboard utilities (`bundle-project`, `record`), Alacritty, `niri-session` user target, DankSearch (`127.0.0.1:43654`), and declarative dotfiles for Niri, Zed, and Antigravity IDE.
-  - `dev.nix`: Neovim editor configuration (`init.lua`, `catppuccin.lua`, Tree-sitter, native 0.11+ `lsp.lua`, `dap.lua` with `nvim-dap` / `nvim-dap-ui`), toolchains (Rust, Python, Node), AI coding agents (plus `bubblewrap`), custom prebuilt `x86_64-linux` derivations (`symposium`, `hostinger-cli`, `gitea-cli`/`gt`, `vite-plus`/`vp`), LSPs/linters, cloud/DB/network CLIs, operator secrets tooling (`rbw`, `sops`, `age`), and the `corazoncp-drive-sync` 15-minute systemd user timer.
+  - `dev.nix`: Neovim editor configuration (`init.lua`, `catppuccin.lua`, Tree-sitter, native 0.11+ `lsp.lua`, `dap.lua` with `nvim-dap` / `nvim-dap-ui`), toolchains (Rust, Python, Node), AI coding agents (plus `bubblewrap`), custom prebuilt `x86_64-linux` derivations (`symposium`, `hostinger-cli`, `vite-plus`/`vp`), LSPs/linters, cloud/DB/network CLIs, operator secrets tooling (`rbw`, `sops`, `age`), and the `corazoncp-drive-sync` 15-minute systemd user timer.
   - `shell.nix`: Accepts `hostName` (`"laptop"` default), packages `tmux-sessionizer`, `new-repo`, `transcribe`, `cf-ddns`, and `gh-check-token`, and configures Bash (aliases + 7 inlined `./shell/*.sh` helpers), Git/Delta, `gh`, `direnv`, host-conditional SSH client profiles, `zoxide`, `fzf`, `eza`, `tealdeer`, `bat`, Tmux, Starship, and Fastfetch.
 
 ---
