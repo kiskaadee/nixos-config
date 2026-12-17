@@ -41,8 +41,6 @@ services.openssh = {
 };
 ```
 
-Additionally, [`system/core.nix`](../system/core.nix) configures a NetworkManager dispatcher script (`nixos-fw-home` chain) that dynamically accepts incoming traffic on the Wi-Fi interface only when connected to the trusted home SSID (`VICTORIA`) and restores the strict default firewall otherwise.
-
 > [!NOTE]
 > The local OpenSSH daemon is an interactive workstation tool (for remote terminal sessions, LAN editor attachments, and file transfers). It is **not** server infrastructure.
 
@@ -56,12 +54,11 @@ SSH client connections are declaratively managed by Home Manager in [`home/shell
 | Host Alias | Destination | Port | User | Scope / Use Case |
 | :--- | :--- | :--- | :--- | :--- |
 | **`laptop`** | `192.168.1.32` | 22 | `kiskaadee` | Shared: LAN SSH access to the laptop workstation. |
+| **`desktop`** | `192.168.1.36` | 22 | `kiskaadee` | Shared: LAN SSH access to the desktop workstation. |
 | **`webos-tv`** | `192.168.1.11` | 9922 | `prisoner` | Shared: WebOS developer SSH (`~/.ssh/webos_rsa`). |
 | **`phone`** | `192.168.1.46` | 8022 | `u0_a56` | Shared: Termux SFTP/SSH (`~/.ssh/id_ed25519`). |
 | **`tablet`** | `192.168.1.5` | 8022 | `u0_a259` | Shared: Termux SFTP/SSH (`~/.ssh/id_ed25519`). |
-| **`server-local`** | `192.168.1.36` | 22 | `operator` | `laptop` only (`hostName != "desktop"`): LAN homelab server SSH. |
-| **`server-remote`** | `roadtotech.me` | 2222 | `operator` | `laptop` only (`hostName != "desktop"`): Remote homelab server SSH. |
-| **`gitea.roadtotech.me`** | `gitea.roadtotech.me` | 2223 | `git` | `laptop` only (`hostName != "desktop"`): Sovereign Gitea SSH remote. |
+| **`server-remote`** | `roadtotech.me` | 2222 | `operator` | `laptop` only (`hostName == "laptop"`): Remote homelab server SSH. |
 
 ---
 
