@@ -37,7 +37,7 @@ Config/
 ├── home/                       # Home Manager user-level configuration (kiskaadee)
 │   ├── default.nix             # User session entrypoint (paths, state version)
 │   ├── desktop.nix             # Graphical apps (Zen, Firefox, VS Code, Zed, Antigravity, OpenCode), Wayland tools, DankSearch, Niri/Zed/Antigravity dotfiles
-│   ├── dev.nix                 # Neovim (Lua + native LSP/DAP), toolchains, AI agents (bubblewrap), custom derivations, SOPS/age CLI, corazoncp-drive-sync timer
+│   ├── dev.nix                 # Neovim (Lua + native LSP/DAP), toolchains, AI coding agents, custom derivations, SOPS/age CLI, corazoncp-drive-sync timer
 │   ├── shell.nix               # Bash, Git/Delta, gh, direnv, SSH client profiles, Tmux, Starship, Fastfetch, packaged CLI wrappers
 │   ├── config/                 # Managed application dotfiles (alacritty, antigravity-ide, fastfetch, niri, nvim, starship.toml, tmux.conf, zed)
 │   ├── scripts/                # Standalone helper scripts (bundle_project.py, cf-ddns.sh, gh-check-token.sh, record.sh, tmux-sessionizer.sh, transcribe.sh)
@@ -115,7 +115,7 @@ graph TD
 - **Components**:
   - `default.nix`: Root user environment declaration (`kiskaadee`, `/home/kiskaadee`, `home.stateVersion = "26.05"`, session search paths `~/.cargo/bin` and `~/.local/bin`).
   - `desktop.nix`: Graphical productivity tools (Zen Browser, Firefox, VS Code, Zed, Antigravity GUI/IDE, `opencode-desktop`, AnyDesk, Obsidian, Okular, Inkscape, LibreOffice, Nautilus, Yazi, MPV, GIMP), Wayland screen capture/clipboard utilities (`bundle-project`, `record`), Alacritty, `niri-session` user target, DankSearch (`127.0.0.1:43654`), and declarative dotfiles for Niri, Zed, and Antigravity IDE.
-  - `dev.nix`: Neovim editor configuration (`init.lua`, `catppuccin.lua`, Tree-sitter, native 0.11+ `lsp.lua`, `dap.lua` with `nvim-dap` / `nvim-dap-ui`), toolchains (Rust, Python, Node), AI coding agents + `bubblewrap` sandboxing, custom prebuilt `x86_64-linux` derivations (`symposium`, `hostinger-cli`, `gitea-cli`/`gt`, `vite-plus`/`vp`), LSPs/linters, cloud/DB/network CLIs, operator secrets tooling (`rbw`, `sops`, `age`), and the `corazoncp-drive-sync` 15-minute systemd user timer.
+  - `dev.nix`: Neovim editor configuration (`init.lua`, `catppuccin.lua`, Tree-sitter, native 0.11+ `lsp.lua`, `dap.lua` with `nvim-dap` / `nvim-dap-ui`), toolchains (Rust, Python, Node), AI coding agents (plus `bubblewrap`), custom prebuilt `x86_64-linux` derivations (`symposium`, `hostinger-cli`, `gitea-cli`/`gt`, `vite-plus`/`vp`), LSPs/linters, cloud/DB/network CLIs, operator secrets tooling (`rbw`, `sops`, `age`), and the `corazoncp-drive-sync` 15-minute systemd user timer.
   - `shell.nix`: Accepts `hostName` (`"laptop"` default), packages `tmux-sessionizer`, `new-repo`, `transcribe`, `cf-ddns`, and `gh-check-token`, and configures Bash (aliases + 8 inlined `./shell/*.sh` helpers), Git/Delta, `gh`, `direnv`, host-conditional SSH client profiles, `zoxide`, `fzf`, `eza`, `tealdeer`, `bat`, Tmux, Starship, and Fastfetch.
 
 ---

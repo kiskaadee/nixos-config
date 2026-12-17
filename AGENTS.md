@@ -87,7 +87,7 @@ nix build .#nixosConfigurations.desktop.config.system.build.toplevel --no-link
 - **Never decrypt secrets into tracked or persistent working-tree files**.
 - **Never add, modify, or rotate SOPS/age keys** unless explicitly commanded by the user.
 - **Never expose decrypted secret material** through `git diff`, logs, or terminal outputs.
-- Reference secrets only via `/run/secrets/<name>` or `config.sops.secrets.<name>.path`.
+- Decrypt secrets on demand via `sops -d --extract ... ~/Config/secrets.yaml` (no `sops-nix`, no `/run/secrets`).
 
 ### 8. Flake Dependencies
 - Do not introduce a new flake input if standard `nixpkgs` provides the required package or module.

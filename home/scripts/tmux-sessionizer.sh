@@ -5,12 +5,10 @@ set -euo pipefail
 EXPLICIT_WORKSPACES=(
     "$HOME/Config"
     "$HOME/Brain"
-    "$HOME/Homelab/Core"
 )
 
 DISCOVERY_ROOTS=(
     "$HOME/Projects"
-    "$HOME/Homelab"
 )
 
 # Normalize folder basename to a valid, deterministic tmux session name

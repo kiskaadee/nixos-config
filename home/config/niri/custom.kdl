@@ -6,7 +6,7 @@ binds {
     // === Core Application Launchers ===
     Mod+Return hotkey-overlay-title="Alacritty Terminal (Shell)"     { spawn "alacritty"; }
     Mod+B      hotkey-overlay-title="Firefox Browser"               { spawn "firefox"; }
-    Mod+O      hotkey-overlay-title="Obsidian Notes"                { spawn "flatpak" "run" "md.obsidian.Obsidian"; }
+    Mod+O      hotkey-overlay-title="Obsidian Notes"                { spawn "obsidian"; }
 
     // === Active Window Management ===
     // Force kill active window process via Niri IPC (JSON parsed)

@@ -3,54 +3,7 @@
 Declarative, reproducible NixOS and Home Manager configuration using Nix Flakes for the `laptop` (Intel mobile) and `desktop` (AMD Ryzen 7 255 / Radeon 780M + LVM) `x86_64-linux` workstations (`kiskaadee`), powered by the Niri scrollable-tiling compositor and DankMaterialShell (`dux-shell`).
 
 > [!NOTE]
-> Looking for detailed architectural contracts, flake input/check wiring, module placement rules, global invariants, or runtime side effects? See **[`architecture.md`](architecture.md)** (and [`AGENTS.md`](AGENTS.md) for AI agent rules).
-
----
-
-## 🏗️ High-Level Overview
-
-`flake.nix` acts as the single composition root, wiring external flake inputs into privileged NixOS system layers (`system/` and `system/hosts/desktop/`), unprivileged Home Manager user configurations (`home/`), sandboxed static-analysis checks (`checks.x86_64-linux`), and a local lint `devShell`.
-
-```mermaid
-graph TD
-    FLAKE["flake.nix (Composition Root)"]
-    FLAKE --> LAPTOP["nixosConfigurations.laptop"]
-    FLAKE --> DESKTOP["nixosConfigurations.desktop"]
-    FLAKE --> CHECKS["checks.x86_64-linux (8 checks)"]
-    FLAKE --> DEVSHELL["devShells.x86_64-linux.default"]
-
-    LAPTOP --> SYS["system/ (NixOS Root Layer)"]
-    DESKTOP --> DESKHOST["system/hosts/desktop/"]
-    DESKHOST --> SYS
-
-    LAPTOP --> HOME["home/ (Home Manager User Layer)"]
-    DESKTOP --> HOME
-
-    HOME --> HCFG["home/config/ (Dotfiles & nvim Lua)"]
-    HOME --> HSCR["home/scripts/ (CLI utilities)"]
-    HOME --> HSH["home/shell/ (Bash helpers)"]
-```
-
-### Repository Navigation
-
-*   [flake.nix](flake.nix) — Flake composition root defining inputs, host targets (`laptop`, `desktop`), 8 sandbox checks, and default `devShell`.
-*   [architecture.md](architecture.md) — Canonical system topology, flake contracts, layer responsibilities, invariants, side effects, and placement rules.
-*   [AGENTS.md](AGENTS.md) — Agent constitution, safety boundaries ("Build, Never Switch"), risk tiers, and validation matrix.
-*   [system/](system/) — Privileged NixOS modules (`laptop` entrypoint in [system/default.nix](system/default.nix)):
-    *   [system/core.nix](system/core.nix) — Bootloader (`systemd-boot`), NetworkManager + trusted-Wi-Fi dynamic firewall, OpenSSH, `nix-ld`, `zramSwap`, `earlyoom`, `clamav` updater, user `kiskaadee`.
-    *   [system/hardware.nix](system/hardware.nix) — PipeWire audio, power profiles, Bluetooth, CUPS/Epson printing, Avahi mDNS, SANE scanning, Docker.
-    *   [system/desktop.nix](system/desktop.nix) — Niri compositor, DankMaterialShell (`dux-shell`), `dank-greeter`, `dank-calendar`, `greetd`, system fonts, Wayland session flags.
-    *   [system/hardware-configuration.nix](system/hardware-configuration.nix) — Generated hardware scan for `laptop` (Intel microcode & UUID mounts).
-    *   [system/hosts/desktop/](system/hosts/desktop/default.nix) — Desktop host entrypoint (`default.nix` & `hardware-configuration.nix` for AMD Radeon 780M + LVM).
-*   [home/](home/) — Home Manager user-space layer (`kiskaadee`, entrypoint in [home/default.nix](home/default.nix)):
-    *   [home/desktop.nix](home/desktop.nix) — GUI applications (Zen Browser, Firefox, VS Code, Zed, Antigravity IDE/App, OpenCode Desktop), Wayland capture tools, DankSearch, Niri/Zed/Antigravity dotfiles.
-    *   [home/dev.nix](home/dev.nix) — Neovim (Lua + native 0.11 LSP & `nvim-dap`), Rust/Python/Node toolchains, AI coding agents (`bubblewrap`-isolated), custom CLI derivations, SOPS/age/`rbw`, and `corazoncp-drive-sync` user timer.
-    *   [home/shell.nix](home/shell.nix) — Bash, Git/Delta, `gh`, `direnv`, SSH client profiles, Tmux, Starship, Fastfetch, and packaged CLI utilities.
-    *   [home/config/](home/config/) — Static dotfiles (Alacritty, Antigravity IDE, Fastfetch, Niri, Starship, Tmux, Zed) and [Neovim Lua](home/config/nvim/init.lua).
-    *   [home/scripts/](home/scripts/) — Standalone Python and Bash user utilities.
-    *   [home/shell/](home/shell/) — Modular Bash helper scripts inlined into `.bashrc`.
-*   [scripts/](scripts/) — Repository verification runner ([scripts/test](scripts/test)) running ShellCheck, Luacheck, Ruff, Pyright, and `nix flake check -L`.
-*   [docs/](docs/) — Human operational runbooks and reference manuals.
+> For system topology, flake contracts, module placement rules, and invariants, see **[`architecture.md`](architecture.md)** (and **[`AGENTS.md`](AGENTS.md)** for AI agent rules).
 
 ---
 
@@ -100,7 +53,7 @@ graph TD
 
 ## 🔒 Secrets Management (`sops` + `age`)
 
-Workstation credentials ([secrets.yaml](secrets.yaml), [.sops.yaml](.sops.yaml)) are encrypted with `sops` and `age`. Plaintext secrets are never committed to Git, and `sops-nix` is intentionally omitted on the workstation in favor of on-demand, process-scoped in-memory decryption via shell wrappers.
+Workstation credentials ([secrets.yaml](secrets.yaml), [.sops.yaml](.sops.yaml)) are encrypted with `sops` and `age`. Plaintext secrets are never committed to Git, and `sops-nix` is intentionally omitted on the workstation in favor of on-demand in-memory decryption via shell wrappers (`flarectl`, `hostinger`, and `gh-token` are process-scoped, while `_get_nix_gh_token` caches `__NIX_GH_TOKEN` in the interactive shell session).
 
 See the [Secrets Management Guide](docs/secrets.md) for wrapper behavior and `age` key backup/restore.
 
