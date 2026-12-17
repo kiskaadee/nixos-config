@@ -89,7 +89,6 @@ copy_dir() {
 
 # 10. Shorthand Navigation Aliases (Dual 2-letter and mnemonic mapping)
 brain() { jump "$HOME/Brain" "$1" 2; }       # Jump into ~/Brain
-homelab() { jump "$HOME/Homelab" "$1" 2; }   # Jump into ~/Homelab
 conf()  { jump "$HOME/Config" "$1" 2; }      # Jump into ~/Config
 doc()   { jump "$HOME/Documents" "$1" 2; }   # Jump into ~/Documents
 dl()    { jump "$HOME/Downloads" "$1" 2; }   # Jump into ~/Downloads
@@ -101,7 +100,6 @@ br()    { brain "$@"; }
 cf()    { conf "$@"; }
 dc()    { doc "$@"; }
 pc()    { pic "$@"; }
-hl()    { homelab "$@"; }
 
 # Convenience & Backward-Compatibility Aliases
 docs()  { doc "$@"; }

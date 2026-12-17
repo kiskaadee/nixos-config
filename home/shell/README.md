@@ -11,7 +11,7 @@ Modular Bash source scripts loaded into interactive shell sessions by `home/shel
 - `[interactive.sh:nix]` Function `nix [args...]` wrapping `command nix` to inject GitHub `access-tokens` via `NIX_CONFIG` (from `_get_nix_gh_token`) and `-L` on `nix flake check`.
 - `[jump.sh:fm]` Function `fm [yazi-args...]` launching `yazi` with `--cwd-file` and syncing the shell working directory on exit.
 - `[jump.sh:jump]` / `[jump.sh:jump_search]` / `[jump.sh:edit_dir]` / `[jump.sh:copy_dir]` Fuzzy navigation, content-search navigation (`rg`), Neovim directory opening (`$HOME/Projects`), and Wayland path copying (`wl-copy`), backed by internal helpers `[jump.sh:_fuzzy_select_dir]`, `[jump.sh:_fuzzy_select_dir_preview]`, `[jump.sh:_fuzzy_search_dir]`, `[jump.sh:_jump_to]`, and shell toggle `[jump.sh:JUMP_VERBOSE]`.
-- `[jump.sh:brain]` (`br`), `[jump.sh:homelab]` (`hl`), `[jump.sh:conf]` (`cf`, `cfg`), `[jump.sh:doc]` (`dc`, `docs`), `[jump.sh:dl]`, `[jump.sh:pic]` (`pc`, `pict`), `[jump.sh:pj]` (`prj`) Shorthand directory jump wrappers.
+- `[jump.sh:brain]` (`br`), `[jump.sh:conf]` (`cf`, `cfg`), `[jump.sh:doc]` (`dc`, `docs`), `[jump.sh:dl]`, `[jump.sh:pic]` (`pc`, `pict`), `[jump.sh:pj]` (`prj`) Shorthand directory jump wrappers.
 - `[pdf.sh:pdf_dc]` Function `pdf_dc <input_file> [password]` decrypting a PDF via `qpdf` to `${input_file%.pdf}_decrypted.pdf`; reads optional `[pdf.sh:PDF_PASSWORD_FILE]` (default `$HOME/.config/pdf_decrypt_password`).
 - `[quicklinks.sh:quicklinks]` Function `quicklinks` presenting `$HOME/.quicklinks` (`|`-delimited) via `bat` + `fzf` and evaluating field 3+.
 - `[secrets.sh:gh-token]` Decrypts `["github"]["gh_repo_token"]` from `[secrets.sh:CONFIG_SECRETS_FILE]` (default `$HOME/Config/secrets.yaml`) into the Wayland clipboard.
