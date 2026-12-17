@@ -99,7 +99,7 @@
       # 💻 LAPTOP HOST (Mobile Workstation)
       laptop = mkWorkstation {
         hostName = "laptop";
-        systemModule = ./system;
+        systemModule = ./system/hosts/laptop;
       };
 
       # 🖥️ DESKTOP HOST (Main Workstation — AMD Radeon 780M + LVM)

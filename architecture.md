@@ -24,12 +24,13 @@ Config/
 ├── secrets.yaml                # Encrypted workstation operator secrets
 │
 ├── system/                     # NixOS system-level configuration (root / privileged)
-│   ├── default.nix             # Laptop system composition entrypoint
-│   ├── hardware-configuration.nix # Laptop generated hardware scan (Intel, UUID mounts)
 │   ├── core.nix                # Base OS: boot, NetworkManager, OpenSSH, nix-ld, zramSwap, earlyoom, clamav updater
 │   ├── hardware.nix            # Machine services & peripherals: PipeWire, power, Bluetooth, printing, Avahi, SANE, Docker
 │   ├── desktop.nix             # Desktop stack: Niri, dux-shell (DMS), dank-greeter, dank-calendar, greetd, fonts
-│   └── hosts/                  # Host-specific NixOS entrypoints beyond default laptop
+│   └── hosts/                  # Per-host NixOS entrypoints
+│       ├── laptop/
+│       │   ├── default.nix     # Laptop entrypoint (hostName = "laptop", fprintd)
+│       │   └── hardware-configuration.nix # Laptop generated hardware scan (Intel, UUID mounts)
 │       └── desktop/
 │           ├── default.nix     # Desktop entrypoint (hostName = "desktop", AMD Radeon 780M graphics)
 │           └── hardware-configuration.nix # Desktop generated hardware scan (AMD/LVM mounts)
@@ -63,8 +64,9 @@ graph TD
     FLAKE --> CHECKS["checks.x86_64-linux (8 checks)"]
     FLAKE --> DEVSHELL["devShells.x86_64-linux.default"]
 
-    LAPTOP --> SYS["system/ (NixOS Root Layer)"]
+    LAPTOP --> LAPHOST["system/hosts/laptop/"]
     DESKTOP --> DESKHOST["system/hosts/desktop/"]
+    LAPHOST --> SYS["system/ (Shared NixOS Modules)"]
     DESKHOST --> SYS
 
     LAPTOP --> HOME["home/ (Home Manager User Layer)"]
@@ -86,7 +88,7 @@ graph TD
 
 ### Host Outputs (`flake.nix:outputs.nixosConfigurations`)
 - `laptop` and `desktop` are composed via the shared `mkWorkstation` helper targeting `x86_64-linux` with `specialArgs = { inherit inputs; }`, external NixOS modules `dank-greeter` and `dankcalendar`, and Home Manager (`useGlobalPkgs = true`, `useUserPackages = true`, `backupFileExtension = "backup"`, `overwriteBackup = true`) importing `./home` and `inputs.danksearch.homeModules.default`.
-- They differ in root system module (`./system` vs `./system/hosts/desktop`) and `home-manager.extraSpecialArgs.hostName` (`"laptop"` vs `"desktop"`).
+- They differ in root system module (`./system/hosts/laptop` vs `./system/hosts/desktop`) and `home-manager.extraSpecialArgs.hostName` (`"laptop"` vs `"desktop"`).
 
 ### Static Checks & DevShell (`flake.nix:outputs.checks` & `devShells`)
 - `checks.x86_64-linux` runs 8 sandbox derivations validating `${self}`: `shellcheck` (`*.sh`, `scripts/test`, and `.githooks/pre-commit`, `-s bash`), `luacheck` (`home/config/nvim --globals vim`), `ruff-lint`, `ruff-format`, `pyright`, `host-contracts` (`laptop` vs `desktop` SSH/GPU/LVM invariants), `tmux-conf` (isolated `tmux source-file` binding/option check), and `niri-kdl` (`niri validate`).
@@ -102,12 +104,12 @@ graph TD
 - **Rule**: Contains only inputs, check/devShell definitions, and host output wiring. No inline user packages or machine-specific service options.
 
 ### 2. `system/` (Machine Privileged Layer)
-- **Role**: Contains all machine-level declarations requiring root privileges, serving directly as the `laptop` entrypoint (`system/default.nix`) and supplying shared modules reused by `system/hosts/desktop/`.
+- **Role**: Contains all machine-level declarations requiring root privileges, supplying shared modules composed by per-host entrypoints under `system/hosts/`.
 - **Components**:
-  - `hardware-configuration.nix`: Laptop generated hardware parameters (Intel microcode, UUID mounts; managed by `nixos-generate-config`).
-  - `core.nix`: Bootloader (`systemd-boot`), NetworkManager, time zone (`America/Bogota`), locale (`en_US.UTF-8`), main user account (`kiskaadee`), dynamic binary support (`nix-ld`), `zramSwap`, `earlyoom`, `clamav.updater`, workstation OpenSSH (`PermitRootLogin = "no"`), and system administrative tools (`rclone`, `sops`, `age`, printing/scanning GUIs).
+  - `core.nix`: Bootloader (`systemd-boot`), NetworkManager, time zone (`America/Bogota`), locale (`en_US.UTF-8`), main user account (`kiskaadee`), dynamic binary support (`nix-ld`), `zramSwap`, `earlyoom`, `clamav.updater`, workstation OpenSSH (`PermitRootLogin = "no"`), and `cups-pk-helper`.
   - `hardware.nix`: Machine services & peripherals (`power-profiles-daemon`, `upower`, `brightnessctl`), PipeWire audio, Bluetooth/Blueman, Epson/Gutenprint CUPS printing, Avahi mDNS (`openFirewall = true`), SANE (`epsonscan2` with non-free plugins, `sane-airscan`), and Docker runtime.
   - `desktop.nix`: Niri window manager enablement, `dux-shell` (`inputs.dms` systemd daemon), `dms-greeter`, `dank-calendar`, `dux-files` (with `FileChooser` portal), `greetd` with GNOME Keyring PAM unlock, system fonts (`Inter`, `Fira Code`, `JetBrains Mono`, `Roboto Mono`), and Wayland/Qt session variables (`NIXOS_OZONE_WL = "1"`, `QT_QPA_PLATFORMTHEME = "xdgdesktopportal"`).
+  - `hosts/laptop/`: Laptop NixOS entrypoint (`default.nix` setting `networking.hostName = "laptop"` and `services.fprintd.enable = true`) plus generated Intel/UUID `hardware-configuration.nix`.
   - `hosts/desktop/`: Desktop NixOS entrypoint (`default.nix` setting `networking.hostName = "desktop"` and enabling 32/64-bit `hardware.graphics` for AMD Radeon 780M) plus generated LVM/AMD `hardware-configuration.nix`.
 
 ### 3. `home/` (User-Space Interactive Layer)
@@ -125,8 +127,8 @@ graph TD
 | Concern | Target Location | Placement Rule |
 | :--- | :--- | :--- |
 | **External Dependencies** | [`flake.nix`](flake.nix) | Flake inputs only; pin `inputs.nixpkgs.follows = "nixpkgs"` where applicable. |
-| **Kernel / Disks / Firmware** | `system/hardware-configuration.nix` / `system/hosts/<host>/hardware-configuration.nix` | Generated hardware scans. Do not manually restructure. |
-| **Host-Specific Overrides** | [`system/hosts/`](system/hosts/) | Host identity (`networking.hostName`), host GPU/hardware flags composing shared `system/` modules (`system/default.nix` for `laptop`, `system/hosts/<host>/` for others). |
+| **Kernel / Disks / Firmware** | `system/hosts/<host>/hardware-configuration.nix` | Generated hardware scans. Do not manually restructure. |
+| **Host-Specific Overrides** | [`system/hosts/`](system/hosts/) | Host identity (`networking.hostName`), host GPU/hardware flags composing shared `system/` modules (`system/hosts/<host>/`). |
 | **Root OS / User Groups / Boot** | [`system/core.nix`](system/core.nix) | Bootloader, users, locale, firewall, `nix-ld`, `zramSwap`, `earlyoom`, SSH daemon. |
 | **Machine Services & Peripherals** | [`system/hardware.nix`](system/hardware.nix) | Audio, power profiles, battery, Bluetooth, printing, scanning, Docker. |
 | **System Compositor & Greeter** | [`system/desktop.nix`](system/desktop.nix) | Niri enablement, `greetd`, `dux-shell` (DMS), `dank-calendar`, system fonts. |
@@ -150,7 +152,7 @@ graph TD
 5. **Shared Unfree Enablement Invariant**: `nixpkgs.config.allowUnfree = true` at the NixOS layer (`system/core.nix`) is shared with Home Manager via `home-manager.useGlobalPkgs = true` in `flake.nix`, and is required by non-free hardware/user packages (such as `epsonscan2` with non-free plugins).
 6. **Home Manager Backup Overwrite Invariant**: `home-manager.overwriteBackup = true` (`backupFileExtension = "backup"`) is enabled on both hosts so activation can move colliding regular files (such as `~/.ssh/config` after OpenSSH ownership de-symlinking) cleanly.
 7. **Host Specialization Invariant**: `hostName` (`"laptop"` vs `"desktop"`) passed via `home-manager.extraSpecialArgs` controls host-scoped SSH client profiles (`hostName == "laptop"` for `server-remote`) in `home/shell.nix`, mirroring the NixOS host split between `system/` and `system/hosts/desktop/`.
-8. **Hardware Configuration Invariant**: `system/hardware-configuration.nix` and `system/hosts/desktop/hardware-configuration.nix` are generated by `nixos-generate-config`. Do not manually alter disk UUIDs, LVM device paths, or module lists without explicit verification.
+8. **Hardware Configuration Invariant**: `system/hosts/laptop/hardware-configuration.nix` and `system/hosts/desktop/hardware-configuration.nix` are generated by `nixos-generate-config`. Do not manually alter disk UUIDs, LVM device paths, or module lists without explicit verification.
 9. **Context-Driven Package Ownership**:
    - Packages in `system/` are reserved for tools required by NixOS modules, system services, hardware integration, login/session infrastructure, or privileged administration.
    - Packages in `home/` are dedicated to the user's interactive environment, developer toolchains, and desktop applications.

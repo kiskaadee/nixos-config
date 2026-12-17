@@ -6,9 +6,9 @@
 {
   imports = [
     ./hardware-configuration.nix
-    ./core.nix
-    ./hardware.nix
-    ./desktop.nix
+    ../../core.nix
+    ../../hardware.nix
+    ../../desktop.nix
   ];
 
   # Host identity
