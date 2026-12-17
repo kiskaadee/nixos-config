@@ -1,8 +1,67 @@
 #!/usr/bin/env bash
 # 🌐 Cloudflare DDNS Quick Updater for roadtotech.me
 
+set -euo pipefail
+
 ZONE="roadtotech.me"
 TARGET_RECORDS=("roadtotech.me" "mail.roadtotech.me")
+
+show_help() {
+  cat << 'EOF'
+Usage: cf-ddns [OPTIONS] [IPV4]
+
+Sync Cloudflare A records for roadtotech.me to the current public WAN IPv4 (or IPV4).
+
+Options:
+  -h, --help    Show this help message and exit
+
+Arguments:
+  IPV4          Optional IPv4 address override (default: auto-detect public WAN IP)
+
+Environment:
+  CF_API_TOKEN  Cloudflare API token (fallback: SOPS ~/Config/secrets.yaml)
+  CF_ACCOUNT_ID Cloudflare account ID (fallback: SOPS ~/Config/secrets.yaml)
+
+Examples:
+  cf-ddns
+  cf-ddns 203.0.113.10
+EOF
+}
+
+NEW_IP=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -h|--help)
+      show_help
+      exit 0
+      ;;
+    --)
+      shift
+      break
+      ;;
+    -*)
+      echo "Error: Unknown option '$1'" >&2
+      show_help >&2
+      exit 1
+      ;;
+    *)
+      if [[ -n "$NEW_IP" ]]; then
+        echo "Error: Unexpected argument '$1'" >&2
+        exit 1
+      fi
+      NEW_IP="$1"
+      shift
+      ;;
+  esac
+done
+
+if [[ $# -gt 0 ]]; then
+  if [[ -n "$NEW_IP" || $# -gt 1 ]]; then
+    echo "Error: Unexpected argument '$1'" >&2
+    exit 1
+  fi
+  NEW_IP="$1"
+fi
 
 # 1. Load Cloudflare credentials via SOPS if not already present in environment
 if [[ -z "${CF_API_TOKEN:-}" ]]; then
@@ -21,8 +80,7 @@ if [[ -z "${CF_API_TOKEN:-}" ]]; then
 fi
 
 # 2. Determine target public WAN IP
-if [[ -n "${1:-}" ]]; then
-  NEW_IP="$1"
+if [[ -n "${NEW_IP}" ]]; then
   echo "Using manually specified IP: ${NEW_IP}"
 else
   echo "Detecting current public WAN IP..."

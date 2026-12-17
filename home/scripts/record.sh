@@ -4,9 +4,57 @@ set -euo pipefail
 # 📹 Wayland Screen Recording Utility (Niri-native)
 # Leverages 'wf-recorder' for GPU-accelerated video recording and PipeWire audio routing.
 # Supports capturing specific regions, active windows, focused monitors, or full displays.
-#
-# Usage: 
-#   record [area | window | output | screen] [audio]
+
+show_help() {
+    cat << 'EOF'
+Usage: record [OPTIONS] [area|window|output|screen] [audio]
+
+Toggle a Wayland screen recording via wf-recorder (Niri-native).
+Invoking while already recording gracefully stops the active session.
+
+Options:
+  -h, --help    Show this help message and exit
+
+Modes:
+  area          Interactive region selection via slurp (default)
+  window        Interactive window/region selection via slurp
+  output        Focused Niri monitor output
+  screen        Full desktop layout across monitors
+  audio         Append (or pass alone) to capture system audio monitor
+
+Environment:
+  XDG_VIDEOS_DIR  Output directory (default: ~/Videos)
+
+Examples:
+  record
+  record area audio
+  record output
+EOF
+}
+
+POSITIONAL=()
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        -h|--help)
+            show_help
+            exit 0
+            ;;
+        --)
+            shift
+            POSITIONAL+=("$@")
+            break
+            ;;
+        -*)
+            echo "Error: Unknown option '$1'" >&2
+            show_help >&2
+            exit 1
+            ;;
+        *)
+            POSITIONAL+=("$1")
+            shift
+            ;;
+    esac
+done
 
 PID_FILE="/tmp/wf-recorder.pid"
 TYPE_FILE="/tmp/wf-recorder.type"
@@ -52,7 +100,7 @@ if pgrep -x "wf-recorder" > /dev/null; then
 fi
 
 # Define operation modes
-MODE="${1:-area}"
+MODE="${POSITIONAL[0]:-area}"
 AUDIO_DEVICE=""
 TYPE_DESC="Screen Recording"
 GEOM=""
@@ -94,7 +142,7 @@ case "$MODE" in
 esac
 
 # Resolve dynamic audio monitor node if requested
-if [ "${2:-}" = "audio" ] || [ "${1:-}" = "audio" ]; then
+if [ "${POSITIONAL[1]:-}" = "audio" ] || [ "${POSITIONAL[0]:-}" = "audio" ]; then
     # Parse status output of wireplumber to determine the currently active output Sink ID
     SINK_ID=$(wpctl status 2>/dev/null | sed -n '/Sinks:/,/Sources:/p' | grep '\*' | awk '{print $3}' | tr -d '.' | head -n 1 || true)
     if [ -n "$SINK_ID" ]; then

@@ -160,9 +160,57 @@ resolve_workspace() {
     exit 1
 }
 
+show_help() {
+    cat << 'EOF'
+Usage: tmux-sessionizer [OPTIONS] [QUERY|PATH]
+
+Create, attach, or switch to a persistent tmux workspace session.
+Runs an interactive fzf picker when called with no arguments.
+
+Options:
+  -h, --help    Show this help message and exit
+
+Arguments:
+  QUERY|PATH    Workspace session name, directory path, basename, or unique substring
+
+Examples:
+  tmux-sessionizer
+  tmux-sessionizer config
+  tmux-sessionizer ~/Projects/active/new-repo
+EOF
+}
+
 main() {
+    local -a args=()
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            -h|--help)
+                show_help
+                exit 0
+                ;;
+            --)
+                shift
+                args+=("$@")
+                break
+                ;;
+            -*)
+                echo "Error: Unknown option '$1'" >&2
+                show_help >&2
+                exit 1
+                ;;
+            *)
+                args+=("$1")
+                shift
+                ;;
+        esac
+    done
+
     local target
-    target=$(resolve_workspace "$@")
+    if [[ "${#args[@]}" -eq 0 ]]; then
+        target=$(resolve_workspace)
+    else
+        target=$(resolve_workspace "${args[@]}")
+    fi
     [[ -z "$target" ]] && exit 0
 
     local session_name target_dir

@@ -239,6 +239,64 @@
         echo "✅ [Niri] KDL configuration is valid!"
         touch $out
       '';
+
+      # Custom CLI --help contract verification (exit 0, real command name, no /nix/store/ leaks)
+      cli-help = let
+        cliNames = [
+          "bundle-project"
+          "cf-ddns"
+          "gh-check-token"
+          "paperctl"
+          "record"
+          "tmux-sessionizer"
+          "transcribe"
+        ];
+        hmPkgs = nixosConfigurations.laptop.config.home-manager.users.kiskaadee.home.packages;
+        cliPackages = builtins.filter (p: builtins.elem (p.name or "") cliNames) hmPkgs;
+        cliBin = pkgs.symlinkJoin {
+          name = "cli-help-bin";
+          paths = cliPackages;
+        };
+      in
+        assert lib.assertMsg (builtins.length cliPackages == builtins.length cliNames)
+          "cli-help: expected all ${toString (builtins.length cliNames)} custom CLI packages in laptop home.packages";
+        pkgs.runCommand "check-cli-help" {} ''
+          echo "📖 [CLI Help] Verifying -h / --help contracts for custom wrappers..."
+          for cmd in ${lib.concatStringsSep " " cliNames}; do
+            bin="${cliBin}/bin/$cmd"
+            [ -x "$bin" ] || { echo "Missing executable: $bin" >&2; exit 1; }
+            for flag in -h --help; do
+              help_out=$(HOME="$TMPDIR" XDG_CACHE_HOME="$TMPDIR/cache" XDG_VIDEOS_DIR="$TMPDIR/videos" "$bin" "$flag")
+              if ! grep -iFq "usage: $cmd" <<< "$help_out"; then
+                echo "ERROR: '$cmd $flag' missing 'Usage: $cmd' in stdout" >&2
+                printf '%s\n' "$help_out" >&2
+                exit 1
+              fi
+              if grep -Fq "/nix/store/" <<< "$help_out"; then
+                echo "ERROR: '$cmd $flag' leaked /nix/store/ path in stdout" >&2
+                printf '%s\n' "$help_out" >&2
+                exit 1
+              fi
+            done
+          done
+          for sub in scan print status; do
+            for flag in -h --help; do
+              help_out=$(HOME="$TMPDIR" XDG_CACHE_HOME="$TMPDIR/cache" "${cliBin}/bin/paperctl" "$sub" "$flag")
+              if ! grep -Fq "Usage: paperctl $sub" <<< "$help_out"; then
+                echo "ERROR: 'paperctl $sub $flag' missing 'Usage: paperctl $sub' in stdout" >&2
+                printf '%s\n' "$help_out" >&2
+                exit 1
+              fi
+              if grep -Fq "/nix/store/" <<< "$help_out"; then
+                echo "ERROR: 'paperctl $sub $flag' leaked /nix/store/ path in stdout" >&2
+                printf '%s\n' "$help_out" >&2
+                exit 1
+              fi
+            done
+          done
+          echo "✅ [CLI Help] All custom CLI wrappers passed -h / --help checks!"
+          touch $out
+        '';
     };
 
     # Declarative dev shell for editing the configuration repository

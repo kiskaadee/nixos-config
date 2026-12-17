@@ -113,9 +113,16 @@ def main() -> None:
     Main entry point parsing arguments and calling create_bundle.
     """
     parser = argparse.ArgumentParser(
+        prog="bundle-project",
         description=(
             "Bundle a directory structure and its files into a single text document."
-        )
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            "Examples:\n"
+            "  bundle-project\n"
+            "  bundle-project -o repo.txt ~/Projects/active/my-app"
+        ),
     )
     parser.add_argument(
         "directory",

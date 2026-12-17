@@ -61,7 +61,7 @@ graph TD
     FLAKE["flake.nix (Composition Root)"]
     FLAKE --> LAPTOP["nixosConfigurations.laptop"]
     FLAKE --> DESKTOP["nixosConfigurations.desktop"]
-    FLAKE --> CHECKS["checks.x86_64-linux (8 checks)"]
+    FLAKE --> CHECKS["checks.x86_64-linux (9 checks)"]
     FLAKE --> DEVSHELL["devShells.x86_64-linux.default"]
 
     LAPTOP --> LAPHOST["system/hosts/laptop/"]
@@ -91,7 +91,7 @@ graph TD
 - They differ in root system module (`./system/hosts/laptop` vs `./system/hosts/desktop`) and `home-manager.extraSpecialArgs.hostName` (`"laptop"` vs `"desktop"`).
 
 ### Static Checks & DevShell (`flake.nix:outputs.checks` & `devShells`)
-- `checks.x86_64-linux` runs 8 sandbox derivations validating `${self}`: `shellcheck` (`*.sh`, `scripts/test`, and `.githooks/pre-commit`, `-s bash`), `luacheck` (`home/config/nvim --globals vim`), `ruff-lint`, `ruff-format`, `pyright`, `host-contracts` (`laptop` vs `desktop` SSH/GPU/LVM invariants), `tmux-conf` (isolated `tmux source-file` binding/option check), and `niri-kdl` (`niri validate`).
+- `checks.x86_64-linux` runs 9 sandbox derivations validating `${self}`: `shellcheck` (`*.sh`, `scripts/test`, and `.githooks/pre-commit`, `-s bash`), `luacheck` (`home/config/nvim --globals vim`), `ruff-lint`, `ruff-format`, `pyright`, `host-contracts` (`laptop` vs `desktop` SSH/GPU/LVM invariants), `tmux-conf` (isolated `tmux source-file` binding/option check), `niri-kdl` (`niri validate`), and `cli-help` (verifies `-h`/`--help` contracts for all 7 custom CLI wrappers).
 - `devShells.x86_64-linux.default` provides `shellcheck`, `luaPackages.luacheck`, `ruff`, and `pyright`.
 - [`scripts/test`](scripts/test) runs `nix flake check -L` and supports `--build` to also dry-build both `laptop` and `desktop` NixOS toplevel derivations.
 
