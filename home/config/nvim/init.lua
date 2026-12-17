@@ -100,6 +100,22 @@ vim.api.nvim_create_autocmd({ 'FocusGained', 'BufEnter', 'CursorHold' }, {
 })
 
 -- =============================================================================
+-- Fuzzy Finder (fzf-lua) & Cargo Crates (crates.nvim)
+-- =============================================================================
+
+local fzf_ok, fzf = pcall(require, 'fzf-lua')
+if fzf_ok then
+  fzf.setup({})
+  vim.keymap.set('n', '<leader>ff', fzf.files, { desc = 'Find files (fzf-lua)' })
+  vim.keymap.set('n', '<leader>fg', fzf.live_grep, { desc = 'Live grep (fzf-lua)' })
+end
+
+local crates_ok, crates = pcall(require, 'crates')
+if crates_ok then
+  crates.setup({})
+end
+
+-- =============================================================================
 -- Load LSP & DAP Modules
 -- =============================================================================
 

@@ -142,9 +142,17 @@ in
         toml
         bash
       ]))
+      # Optional future upgrade: `rustaceanvim` auto-launches `cargo test`/runnables
+      # under `codelldb`, adds macro expansion, and replaces `rust_analyzer` in `lsp.lua` if adopted.
       {
         plugin = nvim-lspconfig;
         type = "lua";
+      }
+      {
+        plugin = fzf-lua;
+      }
+      {
+        plugin = crates-nvim;
       }
       {
         plugin = nvim-dap;
