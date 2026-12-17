@@ -1,6 +1,6 @@
 # 🔐 Secrets Management (SOPS + age)
 
-This document explains how workstation secrets are encrypted with `sops` and `age`, decrypted on demand in memory by shell wrappers, and isolated from autonomous agents.
+This document explains how workstation secrets are encrypted with `sops` and `age` and decrypted on demand in memory by shell wrappers and utilities.
 
 ---
 
@@ -8,19 +8,19 @@ This document explains how workstation secrets are encrypted with `sops` and `ag
 
 Workstation credentials use **on-demand, process-scoped in-memory decryption** (`sops -d --extract`) rather than boot-time filesystem mounts (`sops-nix` is intentionally omitted):
 
-| Attribute | Operator Secrets ([`secrets.yaml`](../secrets.yaml)) | Autonomous Agent Secrets ([`anne-secrets.yaml`](../anne-secrets.yaml)) |
-| :--- | :--- | :--- |
-| **Scope** | Personal operator tokens (Cloudflare, Hostinger, GitHub) | Scoped forge/automation credentials for isolated agent runs |
-| **Recipients ([`.sops.yaml`](../.sops.yaml))** | `*laptop` | `*laptop` + `*anne` |
-| **Decryption Model** | On-demand in-memory extraction via [`home/shell/secrets.sh`](../home/shell/secrets.sh) | Multi-recipient decryption with `*anne` or `*laptop` identity |
-| **Key Identity** | Personal age key (`~/.config/sops/age/keys.txt`) | Dedicated agent age key (`anne_keys.txt`) or operator key |
-| **Daemon Overhead** | **Zero** (`sops-nix` intentionally omitted) | **Zero** |
+| Attribute | Operator Secrets ([`secrets.yaml`](../secrets.yaml)) |
+| :--- | :--- |
+| **Scope** | Personal operator tokens (Cloudflare, Hostinger, GitHub) |
+| **Recipients ([`.sops.yaml`](../.sops.yaml))** | `*laptop` |
+| **Decryption Model** | On-demand in-memory extraction via [`home/shell/secrets.sh`](../home/shell/secrets.sh) and [`home/scripts/gh-check-token.sh`](../home/scripts/gh-check-token.sh) |
+| **Key Identity** | Personal age key (`~/.config/sops/age/keys.txt`) |
+| **Daemon Overhead** | **Zero** (`sops-nix` intentionally omitted) |
 
 ---
 
 ## 2. Workstation Operator Secrets ([`secrets.yaml`](../secrets.yaml))
 
-Operator CLI tools (such as `flarectl`, `hostinger`, and `nix` GitHub token injection) read encrypted keys from `~/Config/secrets.yaml`:
+Operator CLI tools (`flarectl`, `hostinger`, `nix` GitHub token injection, `gh-token`, and `gh-check-token`) read encrypted keys from `~/Config/secrets.yaml` (overrideable via `CONFIG_SECRETS_FILE` in `gh-token`, `_get_nix_gh_token`, and `gh-check-token`):
 
 ```yaml
 # secrets.yaml (encrypted with operator age key)
@@ -35,8 +35,8 @@ github:
   gh_repo_token: "..."
 ```
 
-### Process-Scoped In-Memory Decryption
-Rather than exporting tokens into global interactive shells or writing plaintext config files to disk, shell wrappers in [`home/shell/secrets.sh`](../home/shell/secrets.sh) extract credentials into the child process environment on demand:
+### Process-Scoped In-Memory Decryption & Tooling
+Rather than exporting tokens into global interactive shells or writing plaintext config files to disk, shell wrappers in [`home/shell/secrets.sh`](../home/shell/secrets.sh) and standalone scripts extract credentials on demand:
 
 ```bash
 # Example: flarectl wrapper in home/shell/secrets.sh
@@ -53,41 +53,25 @@ flarectl() {
 ```
 
 * **Security**: Decryption occurs strictly in RAM (~17ms overhead).
-* **Isolation**: Environment variables exist only for the life of the wrapped command (`flarectl "$@"`, `hostinger "$@"`) and do not persist in the parent interactive shell.
+* **Isolation**: Environment variables (`CF_API_TOKEN`, `CF_ACCOUNT_ID`, `HOSTINGER_API_TOKEN`) exist only for the life of the wrapped command (`flarectl "$@"`, `hostinger "$@"`) and do not persist in the parent interactive shell.
 * **Nix GitHub Token Injection**: [`home/shell/interactive.sh`](../home/shell/interactive.sh) wraps `nix` to fetch `github.gh_repo_token` via `_get_nix_gh_token` and pass `NIX_CONFIG="access-tokens = github.com=..."` per invocation.
+* **Clipboard Extraction (`gh-token` / `ght`)**: Decrypts `["github"]["gh_repo_token"]` into the Wayland clipboard via `wl-copy -n --sensitive` without printing the token or leaving it on disk.
+* **Token Inspection (`gh-check-token`)**: [`home/scripts/gh-check-token.sh`](../home/scripts/gh-check-token.sh) accepts dot-separated SOPS keys (`-k github.gh_repo_token`) and file overrides (`-f`), defaulting to `~/Config/secrets.yaml`, and passes the Bearer header via `curl -K <(...)` so tokens never appear in `ps`.
 
 ---
 
-## 3. Autonomous Agent Secrets ([`anne-secrets.yaml`](../anne-secrets.yaml))
-
-To prevent autonomous agents from accessing personal operator tokens (Cloudflare, Hostinger, personal GitHub), agent credentials live in a dedicated secret file:
-
-```yaml
-# anne-secrets.yaml (encrypted for both *laptop and *anne)
-gitea:
-  token: "..."
-github:
-  token: "..."
-```
-
-* **Multi-Recipient Encryption**: Encrypted for both `*laptop` (`keys.txt`) and `*anne` (`anne_keys.txt`).
-* **Operator Convenience**: The workstation operator can view and edit `anne-secrets.yaml` seamlessly using `sops anne-secrets.yaml` without switching keys.
-* **Cryptographic Firewall**: When running in an isolated container or subagent environment with only `anne_keys.txt`, the agent physically cannot decrypt [`secrets.yaml`](../secrets.yaml).
-
----
-
-## 4. Editing & Rotating Workstation Secrets
+## 3. Editing & Rotating Workstation Secrets
 
 ```bash
 cd ~/Config
 sops secrets.yaml
 ```
 
-SOPS detects your personal identity in `~/.config/sops/age/keys.txt`, decrypts the file in memory, and opens `$EDITOR` (Neovim). Upon saving and exiting, SOPS re-encrypts the file using the public keys defined in [`.sops.yaml`](../.sops.yaml).
+SOPS detects your personal identity in `~/.config/sops/age/keys.txt`, decrypts the file in memory, and opens `$EDITOR` (Neovim). Upon saving and exiting, SOPS re-encrypts the file using the public key defined in [`.sops.yaml`](../.sops.yaml).
 
 ---
 
-## 5. Backing Up & Restoring the Operator Age Key
+## 4. Backing Up & Restoring the Operator Age Key
 
 Your operator age key is the cryptographic identity for managing encrypted workstation secrets:
 

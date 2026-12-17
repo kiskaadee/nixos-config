@@ -29,11 +29,11 @@ Is it a compiler, LSP, language runtime, or dev tool?
 | File | Scope | Examples |
 | :--- | :--- | :--- |
 | **`system/core.nix`** | Root OS fundamentals | Kernel params, OpenSSH daemon, locale, user definitions, Nix-LD |
-| **`system/hardware.nix`** | Hardware daemons & root services | PipeWire, Docker, Bluetooth (`bluez`), Power management (`tlp`), CUPS printing |
+| **`system/hardware.nix`** | Hardware daemons & root services | PipeWire, Docker, Bluetooth (`bluez`), Power management (`power-profiles-daemon`, `upower`), CUPS printing |
 | **`system/desktop.nix`** | Display server & greeter | Niri compositor enablement, DMS greeter, greetd, system typography/fonts |
 | **`home/desktop.nix`** | User graphical applications | Zen Browser, Zed, Obsidian, LibreOffice, GIMP, MPV, grim/slurp, DankSearch |
-| **`home/dev.nix`** | Toolchains & development | Rust, uv, Node, Go, language servers (nil, rust-analyzer), Antigravity, sops/age CLI |
-| **`home/shell.nix`** | Interactive shell & CLI tools | Bash, Tmux, Git, Starship, Delta, Fastfetch, ripgrep, fzf, bat, jq, eza |
+| **`home/dev.nix`** | Toolchains & development | Rust, Python (`uv`), Node, language servers (`nil`, `rust-analyzer`, etc.), `ripgrep`, `jq`, Antigravity CLI, `sops`/`age` |
+| **`home/shell.nix`** | Interactive shell & CLI tools | Bash, Tmux, Git, Starship, Delta, Fastfetch, `fzf`, `bat`, `eza`, `zoxide`, `direnv` |
 
 ---
 
@@ -65,8 +65,8 @@ programs.tmux = {
 
 *Advantage*: Modules handle initialization scripts, environment variables, and shell aliases automatically.
 
-### Pattern C: Custom Compiled Scripts (`pkgs.writeScriptBin`)
-Use when distributing a bespoke script or python tool into the user's `$PATH`:
+### Pattern C: Custom Scripts (`pkgs.writeScriptBin` / `pkgs.writeShellApplication`)
+Use `pkgs.writeScriptBin` (as in `home/desktop.nix`) or `pkgs.writeShellApplication` (for hermetic PATH-pinned wrappers in `home/shell.nix`) when distributing bespoke scripts or Python tools into the user's `$PATH`:
 
 ```nix
 # Example in home/desktop.nix
@@ -82,13 +82,13 @@ in
 
 ## 4. Handling Unfree Software
 
-Unfree packages are permitted globally in `system/core.nix` and `home/default.nix`:
+Unfree packages are enabled globally in `system/core.nix` and shared with Home Manager via `home-manager.useGlobalPkgs = true` in `flake.nix`:
 
 ```nix
 nixpkgs.config.allowUnfree = true;
 ```
 
-You do not need to configure per-package unfree predicate overrides unless isolating builds.
+You do not need to duplicate `allowUnfree` in `home/default.nix` or configure per-package unfree predicate overrides unless isolating builds.
 
 ---
 

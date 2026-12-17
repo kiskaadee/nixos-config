@@ -17,11 +17,11 @@ Edit Declaration
        ↓
 Run Flake Check: nix flake check
        ↓
-Run Dry Build: nix build .#nixosConfigurations.laptop.config.system.build.toplevel --no-link
+Run Dry Build: nix build .#nixosConfigurations.<host>.config.system.build.toplevel --no-link
        ↓
-Test Activation: sudo nixos-rebuild test --flake .#laptop
+Test Activation: sudo nixos-rebuild test --flake .#<host>
        ↓
-Permanent Switch: sudo nixos-rebuild switch --flake .#laptop
+Permanent Switch: sudo nixos-rebuild switch --flake .#<host>  # or `nix-switch` alias
        ↓
 Commit Changes: git commit -am "feat: ..."
 ```
@@ -38,17 +38,18 @@ Commit Changes: git commit -am "feat: ..."
 # Check flake schema, lock consistency, and syntax
 nix flake check
 
-# Dry build laptop system closure without creating links or modifying root
+# Dry build workstation targets (laptop or desktop) without mutating root
 nix build .#nixosConfigurations.laptop.config.system.build.toplevel --no-link
+nix build .#nixosConfigurations.desktop.config.system.build.toplevel --no-link
 ```
 
 ### Activation Commands (Privileged)
 ```bash
 # Test configuration in the active session without updating the bootloader menu
-sudo nixos-rebuild test --flake .#laptop
+sudo nixos-rebuild test --flake .#$(hostname)
 
-# Permanently activate and add a new generation to systemd-boot menu
-sudo nixos-rebuild switch --flake .#laptop
+# Permanently activate and add a new generation to systemd-boot menu (alias: `nix-switch`)
+sudo nixos-rebuild switch --flake .#$(hostname)
 ```
 
 ---

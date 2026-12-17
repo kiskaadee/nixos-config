@@ -53,12 +53,15 @@ Additionally, [`system/core.nix`](../system/core.nix) configures a NetworkManage
 SSH client connections are declaratively managed by Home Manager in [`home/shell.nix`](../home/shell.nix) with `enableDefaultConfig = false` and keepalive defaults (`ServerAliveInterval = 15`, `ServerAliveCountMax = 3`).
 
 ### Defined Host Blocks
-| Host Alias | Destination | Port | User | Use Case |
+| Host Alias | Destination | Port | User | Scope / Use Case |
 | :--- | :--- | :--- | :--- | :--- |
-| **`laptop`** | `192.168.1.32` | 22 | `kiskaadee` | LAN SSH access to the laptop workstation. |
-| **`webos-tv`** | `192.168.1.11` | 9922 | `prisoner` | WebOS developer SSH (`~/.ssh/webos_rsa`). |
-| **`phone`** | `192.168.1.46` | 8022 | `u0_a56` | Termux SFTP/SSH (`~/.ssh/id_ed25519`). |
-| **`tablet`** | `192.168.1.5` | 8022 | `u0_a259` | Termux SFTP/SSH (`~/.ssh/id_ed25519`). |
+| **`laptop`** | `192.168.1.32` | 22 | `kiskaadee` | Shared: LAN SSH access to the laptop workstation. |
+| **`webos-tv`** | `192.168.1.11` | 9922 | `prisoner` | Shared: WebOS developer SSH (`~/.ssh/webos_rsa`). |
+| **`phone`** | `192.168.1.46` | 8022 | `u0_a56` | Shared: Termux SFTP/SSH (`~/.ssh/id_ed25519`). |
+| **`tablet`** | `192.168.1.5` | 8022 | `u0_a259` | Shared: Termux SFTP/SSH (`~/.ssh/id_ed25519`). |
+| **`server-local`** | `192.168.1.36` | 22 | `operator` | `laptop` only (`hostName != "desktop"`): LAN homelab server SSH. |
+| **`server-remote`** | `roadtotech.me` | 2222 | `operator` | `laptop` only (`hostName != "desktop"`): Remote homelab server SSH. |
+| **`gitea.roadtotech.me`** | `gitea.roadtotech.me` | 2223 | `git` | `laptop` only (`hostName != "desktop"`): Sovereign Gitea SSH remote. |
 
 ---
 

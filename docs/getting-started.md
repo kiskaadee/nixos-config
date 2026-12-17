@@ -108,7 +108,7 @@ This generates `~/.config/niri/dms/binds.kdl` with standard user write permissio
 
 ## 6. Operator Secrets Bootstrap
 
-To enable editing and decrypting workstation SOPS secrets (`secrets.yaml` and `anne-secrets.yaml`):
+To enable editing and decrypting workstation SOPS secrets (`secrets.yaml`):
 
 1. Restore your personal `age` secret key from a secure backup (e.g., Bitwarden or offline medium) into:
    ```bash

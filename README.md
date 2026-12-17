@@ -88,6 +88,7 @@ graph TD
 ### 7. Git Helpers ([home/shell/git.sh](home/shell/git.sh))
 *   `gitignore <pattern> [pattern...]` — Appends deduplicated ignore patterns to the repository root `.gitignore` (does not commit or push).
 *   `gacp <message>` — Stages all changes (`git add -A`), commits with `<message>`, and pushes the active branch to `origin`.
+*   `gwt [branch|query|-|@]` — Jumps between active Git worktrees with Bash Tab-completion, exact branch / unique folder basename matching, `@` (primary worktree), `-` (`cd -`), and an `fzf` picker with live `git status` and recent commit previews.
 
 ### 8. Todo.txt & Tuxedo Helper ([home/shell/todo.sh](home/shell/todo.sh))
 *   `todo` — Launches the interactive `tuxedo` TUI for `./todo.txt` (or passes through `todo add`, `todo do`, etc.).
@@ -99,9 +100,9 @@ graph TD
 
 ## 🔒 Secrets Management (`sops` + `age`)
 
-Workstation credentials ([secrets.yaml](secrets.yaml), [anne-secrets.yaml](anne-secrets.yaml), [.sops.yaml](.sops.yaml)) are encrypted with `sops` and `age`. Plaintext secrets are never committed to Git, and `sops-nix` is intentionally omitted on the workstation in favor of on-demand, process-scoped in-memory decryption via shell wrappers.
+Workstation credentials ([secrets.yaml](secrets.yaml), [.sops.yaml](.sops.yaml)) are encrypted with `sops` and `age`. Plaintext secrets are never committed to Git, and `sops-nix` is intentionally omitted on the workstation in favor of on-demand, process-scoped in-memory decryption via shell wrappers.
 
-See the [Secrets Management Guide](docs/secrets.md) for wrapper behavior, multi-recipient agent secret rules, and `age` key backup/restore.
+See the [Secrets Management Guide](docs/secrets.md) for wrapper behavior and `age` key backup/restore.
 
 ---
 

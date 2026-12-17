@@ -33,11 +33,11 @@ graph TD
 
 | Command | Rebuilds System? | Boots Next Time? | Affects Active Session? | Use Case |
 | :--- | :--- | :--- | :--- | :--- |
-| `nix build .#nixosConfigurations.laptop.config.system.build.toplevel --no-link` | Yes (Dry) | No | No | Safe validation of compilation without system mutation. |
-| `sudo nixos-rebuild dry-build --flake .#laptop` | Yes (Dry) | No | No | Prints what would be built or downloaded. |
-| `sudo nixos-rebuild test --flake .#laptop` | Yes (Live) | No | **Yes** | Test services or configs immediately without polluting bootloader. |
-| `sudo nixos-rebuild switch --flake .#laptop` | Yes (Live) | **Yes** | **Yes** | Standard activation. Sets new default boot generation. |
-| `sudo nixos-rebuild boot --flake .#laptop` | Yes (Live) | **Yes** | No | Prepares next boot without altering currently running services. |
+| `nix build .#nixosConfigurations.<host>.config.system.build.toplevel --no-link` | Yes (Dry) | No | No | Safe validation (`laptop` or `desktop`) without system mutation. |
+| `sudo nixos-rebuild dry-build --flake .#$(hostname)` | Yes (Dry) | No | No | Prints what would be built or downloaded. |
+| `sudo nixos-rebuild test --flake .#$(hostname)` | Yes (Live) | No | **Yes** | Test services or configs immediately without polluting bootloader. |
+| `sudo nixos-rebuild switch --flake .#$(hostname)` | Yes (Live) | **Yes** | **Yes** | Standard activation (`nix-switch`). Sets new default boot generation. |
+| `sudo nixos-rebuild boot --flake .#$(hostname)` | Yes (Live) | **Yes** | No | Prepares next boot without altering currently running services. |
 
 ---
 
@@ -84,7 +84,7 @@ sudo nix-collect-garbage --delete-older-than 14d
 nix-collect-garbage --delete-older-than 14d
 
 # 3. Clean untracked bootloader entries
-sudo nixos-rebuild boot --flake .#laptop
+sudo nixos-rebuild boot --flake .#$(hostname)
 ```
 
 ### Updating Flake Dependencies
@@ -92,6 +92,7 @@ sudo nixos-rebuild boot --flake .#laptop
 # Update all inputs (including nixpkgs channel tarball)
 nix flake update
 
-# Verify build before committing flake.lock
+# Verify builds before committing flake.lock
 nix build .#nixosConfigurations.laptop.config.system.build.toplevel --no-link
+nix build .#nixosConfigurations.desktop.config.system.build.toplevel --no-link
 ```
