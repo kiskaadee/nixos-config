@@ -41,7 +41,7 @@ Config/
 │   ├── dev.nix                 # Neovim (Lua + native LSP/DAP), toolchains, AI coding agents, custom derivations, SOPS/age CLI, corazoncp-drive-sync timer
 │   ├── shell.nix               # Bash, Git/Delta, gh, direnv, SSH client profiles, Tmux, Starship, Fastfetch, packaged CLI wrappers
 │   ├── config/                 # Managed application dotfiles (alacritty, antigravity-ide, fastfetch, niri, nvim, starship.toml, tmux.conf, zed)
-│   ├── scripts/                # Standalone helper scripts (bundle_project.py, cf-ddns.sh, epson.sh, gh-check-token.sh, record.sh, tmux-sessionizer.sh, transcribe.sh)
+│   ├── scripts/                # Standalone helper scripts (bundle_project.py, cf-ddns.sh, gh-check-token.sh, printctl.sh, record.sh, tmux-sessionizer.sh, transcribe.sh)
 │   └── shell/                  # Modular bash source scripts (git, interactive, jump, quicklinks, secrets, todo, wayland)
 │
 ├── scripts/
@@ -118,7 +118,7 @@ graph TD
   - `default.nix`: Root user environment declaration (`kiskaadee`, `/home/kiskaadee`, `home.stateVersion = "26.05"`, session search paths `~/.cargo/bin` and `~/.local/bin`).
   - `desktop.nix`: Graphical productivity tools (Zen Browser, Firefox, VS Code, Zed, Antigravity GUI/IDE, `opencode-desktop`, AnyDesk, Obsidian, Okular, Inkscape, LibreOffice, MPV, GIMP, `adw-gtk3`), `dux-files` default directory MIME association, Wayland screen capture/clipboard utilities (`bundle-project`, `record`), Alacritty, `niri-session` user target, DankSearch (`127.0.0.1:43654`), and declarative dotfiles for Niri, Zed, and Antigravity IDE.
   - `dev.nix`: Neovim editor configuration (`init.lua`, `catppuccin.lua`, Tree-sitter, native 0.11+ `lsp.lua`, `dap.lua` with `nvim-dap` / `nvim-dap-ui`), toolchains (Rust, Python, Node), AI coding agents (plus `bubblewrap`), custom prebuilt `x86_64-linux` derivations (`symposium`, `hostinger-cli`, `vite-plus`/`vp`), LSPs/linters, cloud/DB/network CLIs, operator secrets tooling (`rbw`, `sops`, `age`), and the `corazoncp-drive-sync` 15-minute systemd user timer.
-  - `shell.nix`: Accepts `hostName` (`"laptop"` default), packages `tmux-sessionizer`, `new-repo`, `transcribe`, `cf-ddns`, `gh-check-token`, and `epson`, and configures Bash (aliases + 7 inlined `./shell/*.sh` helpers), Git/Delta, `gh`, `direnv`, host-conditional SSH client profiles, `zoxide`, `fzf`, `eza`, `tealdeer`, `bat`, Tmux, Starship, and Fastfetch.
+  - `shell.nix`: Accepts `hostName` (`"laptop"` default), packages `tmux-sessionizer`, `new-repo`, `transcribe`, `cf-ddns`, `gh-check-token`, and `printctl`, and configures Bash (aliases + 7 inlined `./shell/*.sh` helpers), Git/Delta, `gh`, `direnv`, host-conditional SSH client profiles, `zoxide`, `fzf`, `eza`, `tealdeer`, `bat`, Tmux, Starship, and Fastfetch.
 
 ---
 

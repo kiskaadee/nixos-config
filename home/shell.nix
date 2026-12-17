@@ -76,8 +76,8 @@ let
   };
 
   # Unified Epson scanner (SANE) & printer (CUPS) CLI wrapper
-  epsonCli = pkgs.writeShellApplication {
-    name = "epson";
+  printctlCli = pkgs.writeShellApplication {
+    name = "printctl";
     runtimeInputs = with pkgs; [
       bash
       coreutils
@@ -87,7 +87,7 @@ let
       cups
       poppler-utils
     ];
-    text = builtins.readFile ./scripts/epson.sh;
+    text = builtins.readFile ./scripts/printctl.sh;
   };
 in
 {
@@ -97,7 +97,7 @@ in
     transcribeCli
     cfDdns
     ghCheckToken
-    epsonCli
+    printctlCli
     inputs.dgop.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
@@ -286,7 +286,7 @@ in
         nfc = "nix flake check -L";
         ff = "fastfetch --logo none";
         p3 = "python3";
-        scan = "epson scan";
+        scan = "printctl scan";
 
         # System Navigation
         ".." = "cd ..";

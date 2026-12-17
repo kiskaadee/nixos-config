@@ -4,8 +4,8 @@
 
 set -euo pipefail
 
-DEFAULT_SCAN_DIR="${EPSON_SCAN_DIR:-$HOME/Pictures/Scans}"
-CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/epson"
+DEFAULT_SCAN_DIR="${PRINTCTL_SCAN_DIR:-$HOME/Pictures/Scans}"
+CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/printctl"
 SCANNER_CACHE_FILE="$CACHE_DIR/scanner-device"
 QUIET=0
 TMP_CLEANUP_DIR=""
@@ -34,7 +34,7 @@ log_err() {
 
 show_main_help() {
   cat << 'EOF'
-Usage: epson <command> [OPTIONS]
+Usage: printctl <command> [OPTIONS]
 
 Unified CLI for Epson scanning (SANE), printing (CUPS), and device health checks.
 
@@ -45,30 +45,30 @@ Commands:
                      Aliases: check, health
 
 Environment Overrides:
-  EPSON_SCAN_DIR     Default scan output directory (default: ~/Pictures/Scans)
-  EPSON_SCAN_DEVICE  Explicit SANE scanner device URI (bypasses discovery/cache)
-  EPSON_PRINTER      Default CUPS printer queue name
+  PRINTCTL_SCAN_DIR     Default scan output directory (default: ~/Pictures/Scans)
+  PRINTCTL_SCAN_DEVICE  Explicit SANE scanner device URI (bypasses discovery/cache)
+  PRINTCTL_PRINTER      Default CUPS printer queue name
 
 Examples:
-  epson scan
-  epson scan -n contrato -m gray
-  epson scan --multi -o ~/Documents/packet.pdf
-  epson print --list
-  epson print -n 2 --gray document.pdf
-  epson status
+  printctl scan
+  printctl scan -n contrato -m gray
+  printctl scan --multi -o ~/Documents/packet.pdf
+  printctl print --list
+  printctl print -n 2 --gray document.pdf
+  printctl status
 EOF
 }
 
 show_scan_help() {
   cat << 'EOF'
-Usage: epson scan [OPTIONS]
+Usage: printctl scan [OPTIONS]
 
 Scan page(s) from the Epson scanner (default: 300 DPI Color PDF to ~/Pictures/Scans).
 Prints only the final saved file path to stdout; status messages go to stderr.
 
 Options:
   -o, --output <path|dir>  Exact output file path or target directory
-                           (default: $EPSON_SCAN_DIR or ~/Pictures/Scans)
+                           (default: $PRINTCTL_SCAN_DIR or ~/Pictures/Scans)
   -n, --name <prefix>      Filename prefix for timestamped output
                            (<prefix>-YYYYMMDD-HHMMSS.<ext>; default: scan)
   -f, --format <fmt>       Output format: pdf, png, jpeg (jpg), tiff (tif), pnm
@@ -84,16 +84,16 @@ Options:
   -h, --help               Show this help message and exit
 
 Examples:
-  epson scan
-  epson scan -n invoice -m gray -r 150
-  epson scan --multi -n taxes
-  epson scan -o ~/Documents/receipt.png
+  printctl scan
+  printctl scan -n invoice -m gray -r 150
+  printctl scan --multi -n taxes
+  printctl scan -o ~/Documents/receipt.png
 EOF
 }
 
 show_print_help() {
   cat << 'EOF'
-Usage: epson print [OPTIONS] [FILE...]
+Usage: printctl print [OPTIONS] [FILE...]
 
 Submit files to CUPS or inspect/cancel print queues.
 
@@ -101,7 +101,7 @@ Options:
       --list, --printers   Show CUPS default destination, printer queues, and URIs
       --queue, --jobs      Show active print jobs (optionally filtered by -P)
       --cancel <id|all>    Cancel a job ID or 'all' jobs (scoped to -P if given)
-  -P, --printer <queue>    Target CUPS printer queue (default: $EPSON_PRINTER or CUPS default)
+  -P, --printer <queue>    Target CUPS printer queue (default: $PRINTCTL_PRINTER or CUPS default)
   -n, --copies <N>         Number of copies (positive integer)
   -p, --pages <range>      Page range(s), e.g. 1-3,5
       --gray               Print in grayscale (ColorModel=Gray)
@@ -113,22 +113,22 @@ Options:
   -h, --help               Show this help message and exit
 
 Examples:
-  epson print --list
-  epson print --queue
-  epson print --cancel all
-  epson print -n 2 --gray --fit report.pdf
+  printctl print --list
+  printctl print --queue
+  printctl print --cancel all
+  printctl print -n 2 --gray --fit report.pdf
 EOF
 }
 
 show_status_help() {
   cat << 'EOF'
-Usage: epson status [OPTIONS]
+Usage: printctl status [OPTIONS]
 
 Verify live Epson scanner (SANE) and printer (CUPS + LAN IPP) availability.
 
 Options:
       --refresh            Force fresh SANE scanner discovery instead of using cache
-  -P, --printer <queue>    Target CUPS printer queue (default: $EPSON_PRINTER or CUPS default)
+  -P, --printer <queue>    Target CUPS printer queue (default: $PRINTCTL_PRINTER or CUPS default)
   -h, --help               Show this help message and exit
 EOF
 }
@@ -187,8 +187,8 @@ resolve_scanner_device() {
     return 0
   fi
 
-  if [[ -n "${EPSON_SCAN_DEVICE:-}" ]]; then
-    printf '%s\n' "$EPSON_SCAN_DEVICE"
+  if [[ -n "${PRINTCTL_SCAN_DEVICE:-}" ]]; then
+    printf '%s\n' "$PRINTCTL_SCAN_DEVICE"
     return 0
   fi
 
@@ -211,7 +211,7 @@ resolve_scanner_device() {
     return 0
   fi
 
-  log_err "No Epson scanner found. Check power/Wi-Fi or run 'epson scan --list'."
+  log_err "No Epson scanner found. Check power/Wi-Fi or run 'printctl scan --list'."
   return 1
 }
 
@@ -494,8 +494,8 @@ resolve_cups_printer() {
     return 0
   fi
 
-  if [[ -n "${EPSON_PRINTER:-}" ]]; then
-    printf '%s\n' "$EPSON_PRINTER"
+  if [[ -n "${PRINTCTL_PRINTER:-}" ]]; then
+    printf '%s\n' "$PRINTCTL_PRINTER"
     return 0
   fi
 
@@ -511,7 +511,7 @@ resolve_cups_printer() {
 
 cmd_print() {
   local action="print"
-  local printer="${EPSON_PRINTER:-}"
+  local printer="${PRINTCTL_PRINTER:-}"
   local copies=""
   local page_range=""
   local color_mode=""
@@ -766,12 +766,12 @@ cmd_status() {
   local printer_ok=0
 
   # 1. Scanner (SANE)
-  if [[ -n "${EPSON_SCAN_DEVICE:-}" ]]; then
-    if probe_scanner_device "$EPSON_SCAN_DEVICE"; then
-      printf '[OK]   Scanner (SANE): %s (EPSON_SCAN_DEVICE)\n' "$EPSON_SCAN_DEVICE"
+  if [[ -n "${PRINTCTL_SCAN_DEVICE:-}" ]]; then
+    if probe_scanner_device "$PRINTCTL_SCAN_DEVICE"; then
+      printf '[OK]   Scanner (SANE): %s (PRINTCTL_SCAN_DEVICE)\n' "$PRINTCTL_SCAN_DEVICE"
       scanner_ok=1
     else
-      printf '[FAIL] Scanner (SANE): %s unreachable\n' "$EPSON_SCAN_DEVICE"
+      printf '[FAIL] Scanner (SANE): %s unreachable\n' "$PRINTCTL_SCAN_DEVICE"
     fi
   else
     local used_cache=0
