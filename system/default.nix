@@ -13,4 +13,7 @@
 
   # Host identity
   networking.hostName = "laptop";
+
+  # Fingerprint reader daemon (laptop hardware only)
+  services.fprintd.enable = true;
 }
