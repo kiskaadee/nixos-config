@@ -1,18 +1,6 @@
 # shellcheck shell=bash
 # 🗺️ Fuzzy Navigation & Directory Jump Helpers
-# Sourced in .bashrc to provide quick, interactive folder traversal using Yazi and fzf.
-
-# 1. fm: Interactive file manager wrapper using Yazi.
-# Synchronizes the active terminal shell working directory to Yazi's exit folder (sticky directory).
-fm() {
-    local tmp
-    tmp="$(mktemp -t "yazi-cwd.XXXXXX")"
-    yazi "$@" --cwd-file="$tmp"
-    if cwd="$(cat -- "$tmp")" && [ -n "$cwd" ] && [ "$cwd" != "$PWD" ]; then
-        cd -- "$cwd" || return
-    fi
-    rm -f -- "$tmp"
-}
+# Sourced in .bashrc to provide quick, interactive folder traversal using fzf.
 
 # 2. _fuzzy_select_dir: Internal helper to locate subdirectories using fd and fzf.
 _fuzzy_select_dir() {
@@ -88,7 +76,6 @@ copy_dir() {
 }
 
 # 10. Shorthand Navigation Aliases (Dual 2-letter and mnemonic mapping)
-brain() { jump "$HOME/Brain" "$1" 2; }       # Jump into ~/Brain
 conf()  { jump "$HOME/Config" "$1" 2; }      # Jump into ~/Config
 doc()   { jump "$HOME/Documents" "$1" 2; }   # Jump into ~/Documents
 dl()    { jump "$HOME/Downloads" "$1" 2; }   # Jump into ~/Downloads
@@ -96,7 +83,6 @@ pic()   { jump "$HOME/Pictures" "$1" 2; }    # Jump into ~/Pictures
 pj()    { jump "$HOME/Projects" "$1" 3; }    # Jump into ~/Projects (depth 3)
 
 # 2-Letter Fast Aliases
-br()    { brain "$@"; }
 cf()    { conf "$@"; }
 dc()    { doc "$@"; }
 pc()    { pic "$@"; }
