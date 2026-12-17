@@ -35,7 +35,7 @@ Token Resolution Precedence:
 Examples:
   gh-check-token
   gh-check-token -k github.gh_login_token
-  gh-check-token -f ~/Config/anne-secrets.yaml -k github.token
+  gh-check-token -f /path/to/secrets.yaml -k github.token
   printf '%s\n' "$GH_TOKEN" | gh-check-token
   GH_TOKEN=... gh-check-token
 EOF
