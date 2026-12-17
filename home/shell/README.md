@@ -6,6 +6,7 @@ Modular Bash source scripts loaded into interactive shell sessions by `home/shel
 ## Interface
 - `[git.sh:gitignore]` Function `gitignore <pattern> [pattern...]` appending deduplicated ignore patterns to the repository root `.gitignore`.
 - `[git.sh:gacp]` Function `gacp <commit-message>` staging all changes, committing, and pushing the active branch to `origin`.
+- `[git.sh:gwt]` Function `gwt [branch|query|-|@]` jumping between active Git worktrees (exact branch, unique folder basename, `fzf` fallback with status/log preview, `@` primary worktree, `-` previous dir), backed by `[git.sh:_gwt_entries]` and Bash Tab-completion `[git.sh:_gwt_complete]`.
 - `[interactive.sh:bind]` Interactive Bash readline bindings: `\C-w` (`\eb\ed`), `\e[3;5~` (`kill-word`), `\e\x7f` and `\e\b` (`backward-kill-word`).
 - `[interactive.sh:nix]` Function `nix [args...]` wrapping `command nix` to inject GitHub `access-tokens` via `NIX_CONFIG` (from `_get_nix_gh_token`) and `-L` on `nix flake check`.
 - `[jump.sh:fm]` Function `fm [yazi-args...]` launching `yazi` with `--cwd-file` and syncing the shell working directory on exit.
@@ -22,6 +23,7 @@ Modular Bash source scripts loaded into interactive shell sessions by `home/shel
 ## Invariants
 - `[git.sh:gitignore]` Requires at least one pattern and a valid Git repository (`git rev-parse --show-toplevel`); ensures non-empty `.gitignore` ends with a newline and skips existing whole-line matches (`rg -Fxq`).
 - `[git.sh:gacp]` Requires a non-empty `$1` commit message (returns `1` otherwise) and pushes the active branch (`git branch --show-current`) to `origin`.
+- `[git.sh:_gwt_entries]` / `[git.sh:gwt]` / `[git.sh:_gwt_complete]` Parses `git worktree list --porcelain` excluding bare and missing directories, requires a Git repository (`git rev-parse --git-common-dir`) except for `-` and `-h`/`--help`, completes first-argument labels only under Bash (`BASH_VERSION`), and treats `fzf` exit code `130` (user cancel) as `0` while returning `1` when no worktree matches.
 - `[interactive.sh:bind]` and `[interactive.sh:fastfetch]` Activate only in interactive shells (`[[ $- == *i* ]]`, and `BASH_VERSION` for `bind`).
 - `[interactive.sh:nix]` Invokes `_get_nix_gh_token` only if declared as a function (`declare -F`), injects `-L` only on `nix flake check` when neither `--log-format` nor `-L` is present, and preserves pre-existing `$NIX_CONFIG`.
 - `[jump.sh:fm]` Changes directory only when the Yazi cwd file holds a non-empty path different from `$PWD`; `[jump.sh:_fuzzy_select_dir]`, `[jump.sh:_fuzzy_select_dir_preview]`, `[jump.sh:_fuzzy_search_dir]`, and `[jump.sh:_jump_to]` require an existing target directory (`[[ -d ... ]]`) and abort early on failed selection or `cd`.
@@ -33,7 +35,7 @@ Modular Bash source scripts loaded into interactive shell sessions by `home/shel
 - `[wayland.sh:wlc]` Requires at least one command argument after optional flags, printing usage to stderr and returning `1` otherwise.
 
 ## Side Effects
-- `[git.sh:gitignore]` Creates/modifies `$GIT_ROOT/.gitignore` on disk and runs `git`/`rg`; `[git.sh:gacp]` stages all changes (`git add -A`), commits, and pushes to remote `origin`.
+- `[git.sh:gitignore]` Creates/modifies `$GIT_ROOT/.gitignore` on disk and runs `git`/`rg`; `[git.sh:gacp]` stages all changes (`git add -A`), commits, and pushes to remote `origin`; `[git.sh:gwt]` invokes `git` and `fzf`, changes shell `$PWD` via `cd`, and registers Bash completion (`complete -F _gwt_complete gwt`).
 - `[interactive.sh:bind]` Mutates Bash readline keybindings; `[interactive.sh:fastfetch]` runs `fastfetch --logo none` at shell startup; `[interactive.sh:nix]` executes `command nix` with per-invocation `NIX_CONFIG` and may invoke `_get_nix_gh_token` inside a command-substitution subshell (`$(...)`), so `__NIX_GH_TOKEN` is not persisted into the parent shell across `nix` invocations unless pre-populated.
 - `[jump.sh:fm]` Creates/removes a temp cwd file via `mktemp`/`rm`, runs `yazi`, and mutates shell `$PWD` via `cd`; `[jump.sh:_jump_to]` changes `$PWD` and optionally runs `eza`; `[jump.sh:_fuzzy_select_dir]` / `[jump.sh:_fuzzy_select_dir_preview]` / `[jump.sh:_fuzzy_search_dir]` spawn `fd`, `fzf`, `eza`, and `rg`; `[jump.sh:edit_dir]` opens `nvim`; `[jump.sh:copy_dir]` writes to Wayland clipboard via `wl-copy`.
 - `[pdf.sh:pdf_dc]` Reads password file and stdin confirmation, runs `qpdf --decrypt`, and creates/overwrites `${input_file%.pdf}_decrypted.pdf`.

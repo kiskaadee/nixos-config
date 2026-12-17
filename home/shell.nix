@@ -337,7 +337,7 @@ in
         export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 
         ${builtins.readFile ./shell/wayland.sh}     # Wayland clipboard helper (wlc)
-        ${builtins.readFile ./shell/git.sh}         # Git workflow automations (gacp, gitignore)
+        ${builtins.readFile ./shell/git.sh}         # Git workflow automations (gacp, gitignore, gwt)
         ${builtins.readFile ./shell/pdf.sh}         # Command line PDF decryption helper
         ${builtins.readFile ./shell/secrets.sh}     # SOPS secret extraction helper (gh-token)
         ${builtins.readFile ./shell/quicklinks.sh}   # Interactive fzf web launcher
