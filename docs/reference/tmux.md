@@ -22,7 +22,6 @@ ts
 
 # Open a workspace by name (exact or normalized)
 ts config
-ts brain
 ts bitetrack-api
 
 # Open a workspace by unique substring
@@ -50,7 +49,6 @@ The sessionizer automatically indexes workspaces from:
 
 - **Explicit Workspaces**:
   - `~/Config`
-  - `~/Brain`
 - **Git Repositories**:
   - Discovered beneath `~/Projects` (depth 4).
 
@@ -126,5 +124,3 @@ nix flake check
 nix build .#nixosConfigurations.laptop.config.system.build.toplevel --no-link
 nix build .#nixosConfigurations.desktop.config.system.build.toplevel --no-link
 ```
-
-*(For architectural background, boundary models, and design principles, see `Brain/records/decisions/terminal-workspace-architecture.md`)*.

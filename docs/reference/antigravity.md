@@ -16,25 +16,7 @@ Autonomous agents must **never** execute `nixos-rebuild switch`, `boot`, `test`,
 
 ---
 
-## 2. Second Brain Inbox Capture Rule
-
-Whenever an agent produces an artifact (`UserFacing: true`) or substantial analysis, a copy must be preserved in the Second Brain staging inbox:
-
-```text
-/home/kiskaadee/Brain/00-inbox/<descriptive-name>.md
-```
-
-With frontmatter:
-```yaml
----
-type: inbox
-created: YYYY-MM-DD
----
-```
-
----
-
-## 3. Toolchains & Local Binaries
+## 2. Toolchains & Local Binaries
 
 The workstation uses the community-maintained `github:jacopone/antigravity-nix` flake input, which tracks and bundles the three Antigravity surfaces with regular upstream updates:
 - `agy` CLI binary (`google-antigravity-cli`) declared in [`home/dev.nix`](../../home/dev.nix).
