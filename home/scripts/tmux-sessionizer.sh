@@ -4,7 +4,6 @@ set -euo pipefail
 # Declarative workspace roots
 EXPLICIT_WORKSPACES=(
     "$HOME/Config"
-    "$HOME/Brain"
 )
 
 DISCOVERY_ROOTS=(
