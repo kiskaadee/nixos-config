@@ -29,8 +29,6 @@ in
     kdePackages.okular
     inkscape
     libreoffice
-    nautilus
-    yazi
     mpv
     gimp
     adw-gtk3
@@ -79,6 +77,14 @@ in
     argvSettings = {
       "enable-crash-reporter" = true;
       "password-store" = "gnome-libsecret";
+    };
+  };
+
+  # Default file manager for directories (Dux Files)
+  xdg.mimeApps = {
+    enable = true;
+    defaultApplications = {
+      "inode/directory" = [ "dev.duxlabs.files.desktop" ];
     };
   };
 

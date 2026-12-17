@@ -29,6 +29,14 @@
     systemd.target = "graphical-session.target";
   };
 
+  # Dux Files (Wayland file manager + FileChooser portal)
+  programs.dux-files = {
+    enable = true;
+    portal.enable = true;
+  };
+
+  xdg.portal.config.niri."org.freedesktop.impl.portal.FileChooser" = [ "dfiles" ];
+
   # Greetd base service configuration
   services.greetd = {
     enable = true;
