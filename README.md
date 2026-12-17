@@ -36,20 +36,20 @@ graph TD
 *   [flake.nix](flake.nix) — Flake composition root defining inputs, host targets (`laptop`, `desktop`), 8 sandbox checks, and default `devShell`.
 *   [architecture.md](architecture.md) — Canonical system topology, flake contracts, layer responsibilities, invariants, side effects, and placement rules.
 *   [AGENTS.md](AGENTS.md) — Agent constitution, safety boundaries ("Build, Never Switch"), risk tiers, and validation matrix.
-*   [system/](system/README.md) — Privileged NixOS modules (`laptop` entrypoint in [system/default.nix](system/default.nix)):
+*   [system/](system/) — Privileged NixOS modules (`laptop` entrypoint in [system/default.nix](system/default.nix)):
     *   [system/core.nix](system/core.nix) — Bootloader (`systemd-boot`), NetworkManager + trusted-Wi-Fi dynamic firewall, OpenSSH, `nix-ld`, `zramSwap`, `earlyoom`, `clamav` updater, user `kiskaadee`.
     *   [system/hardware.nix](system/hardware.nix) — PipeWire audio, power profiles, Bluetooth, CUPS/Epson printing, Avahi mDNS, SANE scanning, Docker.
     *   [system/desktop.nix](system/desktop.nix) — Niri compositor, DankMaterialShell (`dux-shell`), `dank-greeter`, `dank-calendar`, `greetd`, system fonts, Wayland session flags.
     *   [system/hardware-configuration.nix](system/hardware-configuration.nix) — Generated hardware scan for `laptop` (Intel microcode & UUID mounts).
-    *   [system/hosts/desktop/](system/hosts/desktop/README.md) — Desktop host entrypoint (`default.nix` & `hardware-configuration.nix` for AMD Radeon 780M + LVM).
-*   [home/](home/README.md) — Home Manager user-space layer (`kiskaadee`, entrypoint in [home/default.nix](home/default.nix)):
+    *   [system/hosts/desktop/](system/hosts/desktop/default.nix) — Desktop host entrypoint (`default.nix` & `hardware-configuration.nix` for AMD Radeon 780M + LVM).
+*   [home/](home/) — Home Manager user-space layer (`kiskaadee`, entrypoint in [home/default.nix](home/default.nix)):
     *   [home/desktop.nix](home/desktop.nix) — GUI applications (Zen Browser, Firefox, VS Code, Zed, Antigravity IDE/App, OpenCode Desktop), Wayland capture tools, DankSearch, Niri/Zed/Antigravity dotfiles.
     *   [home/dev.nix](home/dev.nix) — Neovim (Lua + native 0.11 LSP & `nvim-dap`), Rust/Python/Node toolchains, AI coding agents (`bubblewrap`-isolated), custom CLI derivations, SOPS/age/`rbw`, and `corazoncp-drive-sync` user timer.
     *   [home/shell.nix](home/shell.nix) — Bash, Git/Delta, `gh`, `direnv`, SSH client profiles, Tmux, Starship, Fastfetch, and packaged CLI utilities.
-    *   [home/config/](home/config/README.md) — Static dotfiles (Alacritty, Antigravity IDE, Fastfetch, Niri, Starship, Tmux, Zed) and [Neovim Lua](home/config/nvim/README.md).
-    *   [home/scripts/](home/scripts/README.md) — Standalone Python and Bash user utilities.
-    *   [home/shell/](home/shell/README.md) — Modular Bash helper scripts inlined into `.bashrc`.
-*   [scripts/](scripts/README.md) — Repository verification runner ([scripts/test](scripts/test)) running ShellCheck, Luacheck, Ruff, Pyright, and `nix flake check -L`.
+    *   [home/config/](home/config/) — Static dotfiles (Alacritty, Antigravity IDE, Fastfetch, Niri, Starship, Tmux, Zed) and [Neovim Lua](home/config/nvim/init.lua).
+    *   [home/scripts/](home/scripts/) — Standalone Python and Bash user utilities.
+    *   [home/shell/](home/shell/) — Modular Bash helper scripts inlined into `.bashrc`.
+*   [scripts/](scripts/) — Repository verification runner ([scripts/test](scripts/test)) running ShellCheck, Luacheck, Ruff, Pyright, and `nix flake check -L`.
 *   [docs/](docs/) — Human operational runbooks and reference manuals.
 
 ---
@@ -156,7 +156,7 @@ sudo nixos-rebuild switch --flake ~/Config#desktop
 *   [Networking & Remote Access](docs/networking.md) — NetworkManager, trusted-Wi-Fi firewall, OpenSSH, and client profiles.
 
 ### Reference Manuals
-*   [Interactive Shell Environment](docs/reference/shell.md) — Bash configuration, Starship prompt, and modular shell scripts.
 *   [Tmux Terminal Multiplexer](docs/reference/tmux.md) — Sessionizer workflows, layouts, and navigation keybindings.
-*   [Neovim Editor Architecture](docs/reference/neovim.md) — Neovim Lua configuration, native LSPs, treesitter, and debugging.
 *   [Antigravity AI Agent Setup](docs/reference/antigravity.md) — Constitution, change protocols, and tooling integration.
+
+*(Shell aliases, wrappers, and Neovim keymaps are documented inline in [home/shell.nix](home/shell.nix), [home/shell/](home/shell/), and [home/config/nvim/](home/config/nvim/).)*

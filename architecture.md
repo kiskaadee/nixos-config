@@ -126,17 +126,17 @@ graph TD
 | :--- | :--- | :--- |
 | **External Dependencies** | [`flake.nix`](flake.nix) | Flake inputs only; pin `inputs.nixpkgs.follows = "nixpkgs"` where applicable. |
 | **Kernel / Disks / Firmware** | `system/hardware-configuration.nix` / `system/hosts/<host>/hardware-configuration.nix` | Generated hardware scans. Do not manually restructure. |
-| **Host-Specific Overrides** | [`system/hosts/`](system/hosts/README.md) | Host identity (`networking.hostName`), host GPU/hardware flags composing shared `system/` modules (`system/default.nix` for `laptop`, `system/hosts/<host>/` for others). |
+| **Host-Specific Overrides** | [`system/hosts/`](system/hosts/) | Host identity (`networking.hostName`), host GPU/hardware flags composing shared `system/` modules (`system/default.nix` for `laptop`, `system/hosts/<host>/` for others). |
 | **Root OS / User Groups / Boot** | [`system/core.nix`](system/core.nix) | Bootloader, users, locale, firewall, `nix-ld`, `zramSwap`, `earlyoom`, SSH daemon. |
 | **Machine Services & Peripherals** | [`system/hardware.nix`](system/hardware.nix) | Audio, power profiles, battery, Bluetooth, printing, scanning, Docker. |
 | **System Compositor & Greeter** | [`system/desktop.nix`](system/desktop.nix) | Niri enablement, `greetd`, `dux-shell` (DMS), `dank-calendar`, system fonts. |
 | **GUI Apps & Wayland Utilities** | [`home/desktop.nix`](home/desktop.nix) | Browsers, Zed, Alacritty, clipboard, screen capture tools, DankSearch. |
 | **Compilers, LSPs & Editors** | [`home/dev.nix`](home/dev.nix) | Neovim, toolchains, language servers, AI CLIs, developer utilities, `sops`/`age`/`rbw`. |
 | **Shell, Aliases & Multiplexer** | [`home/shell.nix`](home/shell.nix) | Bash, Tmux, Starship, Fastfetch, Git, Direnv, SSH client config. |
-| **Static Application Dotfiles** | [`home/config/`](home/config/README.md) | Application configs linked into `$HOME` / `$HOME/.config/`. |
-| **Standalone Scripts** | [`home/scripts/`](home/scripts/README.md) | Executable user utility scripts. |
-| **Modular Shell Helpers** | [`home/shell/`](home/shell/README.md) | Discrete `.sh` files inlined into `.bashrc`. |
-| **Repo QA & Verification** | [`scripts/`](scripts/README.md) | Repository-level test and static-analysis runners (`scripts/test`). |
+| **Static Application Dotfiles** | [`home/config/`](home/config/) | Application configs linked into `$HOME` / `$HOME/.config/`. |
+| **Standalone Scripts** | [`home/scripts/`](home/scripts/) | Executable user utility scripts. |
+| **Modular Shell Helpers** | [`home/shell/`](home/shell/) | Discrete `.sh` files inlined into `.bashrc`. |
+| **Repo QA & Verification** | [`scripts/`](scripts/) | Repository-level test and static-analysis runners (`scripts/test`). |
 | **Workstation Secrets** | [`secrets.yaml`](secrets.yaml) | SOPS-encrypted YAML file decrypted in memory on demand (never plaintext). |
 
 ---
@@ -165,18 +165,8 @@ graph TD
 
 ---
 
-## Subdirectory Blueprints & Verification
+## System Verification
 
-### Subdirectory Contracts
-- [`system/README.md`](system/README.md) — Privileged NixOS layer (`core.nix`, `hardware.nix`, `desktop.nix`, laptop `hardware-configuration.nix`).
-- [`system/hosts/README.md`](system/hosts/README.md) & [`system/hosts/desktop/README.md`](system/hosts/desktop/README.md) — Host-specific NixOS overrides (`desktop`).
-- [`home/README.md`](home/README.md) — Unprivileged Home Manager layer (`desktop.nix`, `dev.nix`, `shell.nix`).
-- [`home/config/README.md`](home/config/README.md) & [`home/config/nvim/README.md`](home/config/nvim/README.md) — Application dotfiles and Neovim Lua architecture.
-- [`home/scripts/README.md`](home/scripts/README.md) — Standalone Python and Bash user utilities.
-- [`home/shell/README.md`](home/shell/README.md) — Modular Bash functions and interactive helpers.
-- [`scripts/README.md`](scripts/README.md) — Repository verification runner (`scripts/test`).
-
-### System Verification
 ```bash
 # Run flake sandbox checks
 nix flake check
