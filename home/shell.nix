@@ -85,7 +85,7 @@ let
       gnused
       sane-backends
       cups
-      poppler-utils
+      img2pdf
     ];
     text = builtins.readFile ./scripts/paperctl.sh;
   };

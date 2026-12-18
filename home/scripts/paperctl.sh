@@ -417,10 +417,24 @@ cmd_scan() {
 
   TMP_CLEANUP_DIR="$(mktemp -d)"
 
+  # Bypass scanimage --format=pdf: upstream sane-backends hardcodes SANE_PDF_IMAGE_COLOR
+  # (/DeviceRGB) even for 1-channel Gray/Lineart frames, corrupting monochrome PDFs.
+  local scan_format="$format"
+  if [[ "$format" == "pdf" ]]; then
+    if [[ "$sane_mode" == "Color" ]]; then
+      scan_format="jpeg"
+    else
+      scan_format="png"
+    fi
+  fi
+
+  local scan_ext
+  scan_ext="$(format_to_ext "$scan_format")"
+
   local -a base_cmd=(
     scanimage
     -d "$device"
-    "--format=$format"
+    "--format=$scan_format"
     "--resolution=$dpi"
     "--mode=$sane_mode"
   )
@@ -429,12 +443,16 @@ cmd_scan() {
   fi
 
   if [[ "$multi" -eq 0 ]]; then
-    local tmp_ext
-    tmp_ext="$(format_to_ext "$format")"
-    local tmp_file="$TMP_CLEANUP_DIR/scan.${tmp_ext}"
+    local tmp_scan="$TMP_CLEANUP_DIR/scan.${scan_ext}"
     log_info "Scanning ($dpi DPI, $sane_mode, $format) from $device..."
-    "${base_cmd[@]}" -o "$tmp_file"
-    mv -f "$tmp_file" "$dest_path"
+    "${base_cmd[@]}" -o "$tmp_scan"
+    if [[ "$format" == "pdf" ]]; then
+      local tmp_pdf="$TMP_CLEANUP_DIR/scan.pdf"
+      img2pdf -o "$tmp_pdf" "$tmp_scan"
+      mv -f "$tmp_pdf" "$dest_path"
+    else
+      mv -f "$tmp_scan" "$dest_path"
+    fi
   else
     local -a pages=()
     local page_num=1
@@ -442,7 +460,7 @@ cmd_scan() {
 
     while true; do
       local page_file
-      page_file="$(printf '%s/page-%03d.pdf' "$TMP_CLEANUP_DIR" "$page_num")"
+      page_file="$(printf '%s/page-%03d.%s' "$TMP_CLEANUP_DIR" "$page_num" "$scan_ext")"
       log_info "Scanning page $page_num ($dpi DPI, $sane_mode, pdf) from $device..."
       "${base_cmd[@]}" -o "$page_file"
       pages+=("$page_file")
@@ -466,14 +484,14 @@ cmd_scan() {
       page_num=$((page_num + 1))
     done
 
+    local merged_file="$TMP_CLEANUP_DIR/merged.pdf"
     if [[ "${#pages[@]}" -eq 1 ]]; then
-      mv -f "${pages[0]}" "$dest_path"
+      log_info "Building PDF..."
     else
-      local merged_file="$TMP_CLEANUP_DIR/merged.pdf"
       log_info "Merging ${#pages[@]} pages into PDF..."
-      pdfunite "${pages[@]}" "$merged_file"
-      mv -f "$merged_file" "$dest_path"
     fi
+    img2pdf -o "$merged_file" "${pages[@]}"
+    mv -f "$merged_file" "$dest_path"
   fi
 
   log_info "Saved: $dest_path"
