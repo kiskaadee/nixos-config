@@ -161,12 +161,14 @@ in
     codelldb
     gcc
 
-    # Python Package Runner & Toolchain (LSPs/linters managed per-project)
+    # Python Toolchain, Linter & Language Server
     (python3.withPackages (ps: [
       ps.pyyaml
       ps.debugpy
     ]))
     uv
+    ruff
+    pyright
 
     # Node.js, Web & Formatter Tooling
     nodejs
