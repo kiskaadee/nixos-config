@@ -47,6 +47,7 @@ in
     # Graphical Applications & Editors
     anydesk
     zed-editor
+    hoppscotch
     obsidian
     kdePackages.okular
     inkscape
