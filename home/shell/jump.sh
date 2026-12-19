@@ -81,11 +81,13 @@ doc()   { jump "$HOME/Documents" "$1" 2; }   # Jump into ~/Documents
 dl()    { jump "$HOME/Downloads" "$1" 2; }   # Jump into ~/Downloads
 pic()   { jump "$HOME/Pictures" "$1" 2; }    # Jump into ~/Pictures
 pj()    { jump "$HOME/Projects" "$1" 3; }    # Jump into ~/Projects (depth 3)
+skills() { jump "$HOME/Projects/skills/kiskaadee" "$1" 2; } # Jump into ~/Projects/skills/kiskaadee
 
 # 2-Letter Fast Aliases
 cf()    { conf "$@"; }
 dc()    { doc "$@"; }
 pc()    { pic "$@"; }
+sk()    { skills "$@"; }
 
 # Convenience & Backward-Compatibility Aliases
 docs()  { doc "$@"; }
