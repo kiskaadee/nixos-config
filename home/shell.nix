@@ -220,8 +220,7 @@ in
         };
       } // lib.optionalAttrs (hostName == "laptop") {
         server-remote = {
-          User = "operator";
-          HostName = "roadtotech.me";
+          HostName = "ssh.roadtotech.me";
           Port = 2222;
         };
       };

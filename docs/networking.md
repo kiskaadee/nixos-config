@@ -58,7 +58,7 @@ SSH client connections are declaratively managed by Home Manager in [`home/shell
 | **`webos-tv`** | `192.168.1.11` | 9922 | `prisoner` | Shared: WebOS developer SSH (`~/.ssh/webos_rsa`). |
 | **`phone`** | `192.168.1.46` | 8022 | `u0_a56` | Shared: Termux SFTP/SSH (`~/.ssh/id_ed25519`). |
 | **`tablet`** | `192.168.1.5` | 8022 | `u0_a259` | Shared: Termux SFTP/SSH (`~/.ssh/id_ed25519`). |
-| **`server-remote`** | `roadtotech.me` | 2222 | `operator` | `laptop` only (`hostName == "laptop"`): Remote homelab server SSH. |
+| **`server-remote`** | `ssh.roadtotech.me` | 2222 | — | `laptop` only (`hostName == "laptop"`): Remote SSH (DNS-only `A` record, bypasses Cloudflare proxy). |
 
 ---
 

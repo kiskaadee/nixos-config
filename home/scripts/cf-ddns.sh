@@ -4,7 +4,7 @@
 set -euo pipefail
 
 ZONE="roadtotech.me"
-TARGET_RECORDS=("roadtotech.me" "mail.roadtotech.me")
+TARGET_RECORDS=("roadtotech.me" "mail.roadtotech.me" "ssh.roadtotech.me")
 
 show_help() {
   cat << 'EOF'
