@@ -6,29 +6,30 @@
 let
   symposium = pkgs.stdenv.mkDerivation rec {
     pname = "symposium";
-    version = "0.5.1";
+    version = "0.7.0";
 
     src = pkgs.fetchurl {
-      url = "https://github.com/symposium-dev/symposium/releases/download/symposium-v${version}/cargo-agents-x86_64-unknown-linux-musl.tar.gz";
-      hash = "sha256-/YhTLS/Rmp4tx6xhL/awYDAiebH9+4dssfL0lRmtzHk=";
+      url = "https://github.com/symposium-dev/symposium/releases/download/symposium-v${version}/symposium-x86_64-unknown-linux-musl.tar.gz";
+      hash = "sha256-2yXCJEdaP/UiocDodX/bNqrPxyoE9juw4pFkQEoXvmM=";
     };
 
     sourceRoot = ".";
 
     installPhase = ''
+      install -Dm755 symposium $out/bin/symposium
       install -Dm755 cargo-agents $out/bin/cargo-agents
-      ln -s $out/bin/cargo-agents $out/bin/symposium
+      install -Dm755 symposium-pm-cargo $out/bin/symposium-pm-cargo
     '';
 
     meta = with pkgs.lib; {
-      description = "Collaborative AI toolset for Rust projects (cargo-agents)";
+      description = "Collaborative AI toolset for Rust projects";
       homepage = "https://symposium.dev";
       license = with licenses; [
         mit
         asl20
       ];
       platforms = [ "x86_64-linux" ];
-      mainProgram = "cargo-agents";
+      mainProgram = "symposium";
     };
   };
 
