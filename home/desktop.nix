@@ -36,9 +36,6 @@ in
     bundleProject
     recordScript
 
-    # Modern Web Browser
-    inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
-
     # AI Assistants & Desktop GUI
     inputs.antigravity.packages.${pkgs.stdenv.hostPlatform.system}.google-antigravity
     inputs.antigravity.packages.${pkgs.stdenv.hostPlatform.system}.google-antigravity-ide
@@ -89,20 +86,6 @@ in
         "extensions.pocket.enabled" = false;
         "datareporting.healthreport.uploadEnabled" = false;
       };
-    };
-  };
-
-  # Visual Studio Code declarative configuration
-  programs.vscode = {
-    enable = true;
-    profiles.default = {
-      extensions = with pkgs.vscode-extensions; [
-        vscodevim.vim
-      ];
-    };
-    argvSettings = {
-      "enable-crash-reporter" = true;
-      "password-store" = "gnome-libsecret";
     };
   };
 

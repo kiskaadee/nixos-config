@@ -204,7 +204,6 @@ in
 
     # API Testing & Networking
     httpie # User-friendly HTTP/REST client
-    bruno # Fast, git-friendly GUI API client
     websocat # WebSocket client
     grpcurl # gRPC command-line tool
     bind.dnsutils # DNS lookup tools (dig, nslookup)

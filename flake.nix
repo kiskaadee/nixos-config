@@ -42,12 +42,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Zen Browser - modern, lightweight, community-maintained browser
-    zen-browser = {
-      url = "github:0xc000022070/zen-browser-flake";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     # Antigravity Suite (CLI, Desktop GUI, IDE) - community flake providing automated updates
     antigravity = {
       url = "github:jacopone/antigravity-nix";
@@ -72,7 +66,6 @@
       dank-greeter,
       dankcalendar,
       danksearch,
-      zen-browser,
       antigravity,
       ...
     }@inputs:
