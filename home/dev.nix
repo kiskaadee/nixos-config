@@ -23,7 +23,10 @@ let
     meta = with pkgs.lib; {
       description = "Collaborative AI toolset for Rust projects (cargo-agents)";
       homepage = "https://symposium.dev";
-      license = with licenses; [ mit asl20 ];
+      license = with licenses; [
+        mit
+        asl20
+      ];
       platforms = [ "x86_64-linux" ];
       mainProgram = "cargo-agents";
     };
@@ -90,8 +93,8 @@ in
   programs.neovim = {
     enable = true;
     defaultEditor = true; # Make neovim the default $EDITOR
-    viAlias = true;       # Symlink vi -> nvim
-    vimAlias = true;      # Symlink vim -> nvim
+    viAlias = true; # Symlink vi -> nvim
+    vimAlias = true; # Symlink vim -> nvim
 
     # Core Editor Settings (Lua-based)
     initLua = builtins.readFile ./config/nvim/init.lua;
@@ -103,19 +106,21 @@ in
         type = "lua";
         config = builtins.readFile ./config/nvim/catppuccin.lua;
       }
-      (nvim-treesitter.withPlugins (p: with p; [
-        python
-        rust
-        nix
-        lua
-        java
-        javascript
-        typescript
-        markdown
-        kdl
-        toml
-        bash
-      ]))
+      (nvim-treesitter.withPlugins (
+        p: with p; [
+          python
+          rust
+          nix
+          lua
+          java
+          javascript
+          typescript
+          markdown
+          kdl
+          toml
+          bash
+        ]
+      ))
       # Optional future upgrade: `rustaceanvim` auto-launches `cargo test`/runnables
       # under `codelldb`, adds macro expansion, and replaces `rust_analyzer` in `lsp.lua` if adopted.
       {
@@ -148,7 +153,7 @@ in
     herdr
     codex
     opencode
-    bubblewrap       # Unprivileged sandboxing tool
+    bubblewrap # Unprivileged sandboxing tool
     pi-coding-agent
     symposium
 
@@ -190,23 +195,23 @@ in
 
     # Cloud CLI, Git Forge & Database Management
     google-cloud-sdk # GCP administration utilities
-    flarectl         # Cloudflare official CLI client
-    hostinger-cli    # Hostinger official API CLI
-    turso-cli        # Turso libSQL management CLI
-    postgresql       # PostgreSQL client utilities (psql, pg_dump)
-    pgcli            # Postgres client with auto-completion
+    flarectl # Cloudflare official CLI client
+    hostinger-cli # Hostinger official API CLI
+    turso-cli # Turso libSQL management CLI
+    postgresql # PostgreSQL client utilities (psql, pg_dump)
+    pgcli # Postgres client with auto-completion
 
     # API Testing & Networking
-    httpie           # User-friendly HTTP/REST client
-    bruno            # Fast, git-friendly GUI API client
-    websocat         # WebSocket client
-    grpcurl          # gRPC command-line tool
-    bind.dnsutils    # DNS lookup tools (dig, nslookup)
-    doggo            # Modern, human-friendly DNS client with DoH/DoT
-    openssh          # SSH client tools
-    sshfs            # FUSE-based SSH filesystem mount
-    nmap             # Network scanner
-    arp-scan         # ARP packet scanner
+    httpie # User-friendly HTTP/REST client
+    bruno # Fast, git-friendly GUI API client
+    websocat # WebSocket client
+    grpcurl # gRPC command-line tool
+    bind.dnsutils # DNS lookup tools (dig, nslookup)
+    doggo # Modern, human-friendly DNS client with DoH/DoT
+    openssh # SSH client tools
+    sshfs # FUSE-based SSH filesystem mount
+    nmap # Network scanner
+    arp-scan # ARP packet scanner
 
     # File & Archive Utilities
     rclone
@@ -234,23 +239,36 @@ in
     tuxedo
 
     # Secrets Management
-    rbw              # Bitwarden CLI client
-    sops             # Mozilla SOPS CLI
-    age              # File encryption tool
+    rbw # Bitwarden CLI client
+    sops # Mozilla SOPS CLI
+    age # File encryption tool
   ];
 
   # Background two-way sync for corazoncp shared Google Drive repository
   systemd.user.services.corazoncp-drive-sync = {
     Unit = {
       Description = "Two-way sync between corazoncp/drive and Google Drive";
-      After = [ "network-online.target" "graphical-session.target" ];
+      After = [
+        "network-online.target"
+        "graphical-session.target"
+      ];
       Wants = [ "network-online.target" ];
     };
     Service = {
       Type = "oneshot";
       ExecStart = "${pkgs.bash}/bin/bash /home/kiskaadee/Projects/active/corazoncp/drive/sync-drive.sh";
       Environment = [
-        "PATH=${pkgs.lib.makeBinPath [ pkgs.rclone pkgs.git pkgs.openssh pkgs.libnotify pkgs.util-linux pkgs.findutils pkgs.coreutils ]}"
+        "PATH=${
+          pkgs.lib.makeBinPath [
+            pkgs.rclone
+            pkgs.git
+            pkgs.openssh
+            pkgs.libnotify
+            pkgs.util-linux
+            pkgs.findutils
+            pkgs.coreutils
+          ]
+        }"
       ];
     };
   };

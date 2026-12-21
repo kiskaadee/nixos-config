@@ -1,7 +1,13 @@
 # 🐚 User Shell, Terminal Multiplexing & Git Environment
 # Bash aliases, modular shell scripts, Git, Delta, Gh, Direnv, SSH client, Tmux, Starship, and Fastfetch.
 
-{ inputs, lib, pkgs, hostName ? "laptop", ... }:
+{
+  inputs,
+  lib,
+  pkgs,
+  hostName ? "laptop",
+  ...
+}:
 
 let
   # Hermetic packaging for project-driven persistent terminal workspaces
@@ -21,14 +27,17 @@ let
   };
 
   # Declarative provisioning CLI packaged hermetically from remote flake input
-  newRepo = pkgs.runCommand "new-repo" {
-    nativeBuildInputs = [ pkgs.python3 ];
-  } ''
-    mkdir -p $out/bin
-    cp ${inputs.new-repo}/new_repo.py $out/bin/new-repo
-    chmod +x $out/bin/new-repo
-    patchShebangs $out/bin/new-repo
-  '';
+  newRepo =
+    pkgs.runCommand "new-repo"
+      {
+        nativeBuildInputs = [ pkgs.python3 ];
+      }
+      ''
+        mkdir -p $out/bin
+        cp ${inputs.new-repo}/new_repo.py $out/bin/new-repo
+        chmod +x $out/bin/new-repo
+        patchShebangs $out/bin/new-repo
+      '';
 
   # Hermetic packaging for local audio transcription via whisper-cpp
   transcribeCli = pkgs.writeShellApplication {
@@ -218,7 +227,8 @@ in
           IdentityFile = "~/.ssh/id_ed25519";
           IdentitiesOnly = true;
         };
-      } // lib.optionalAttrs (hostName == "laptop") {
+      }
+      // lib.optionalAttrs (hostName == "laptop") {
         server-remote = {
           HostName = "ssh.roadtotech.me";
           Port = 2222;
@@ -243,7 +253,11 @@ in
     eza = {
       enable = true;
       enableBashIntegration = true;
-      extraOptions = [ "--group-directories-first" "--header" "--icons" ];
+      extraOptions = [
+        "--group-directories-first"
+        "--header"
+        "--icons"
+      ];
     };
 
     tealdeer = {

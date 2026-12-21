@@ -5,7 +5,10 @@
 
 {
   # Nix settings & Flakes
-  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  nix.settings.experimental-features = [
+    "nix-command"
+    "flakes"
+  ];
   nix.registry.nixpkgs.flake = inputs.nixpkgs;
 
   # Allow installation of unfree packages
@@ -26,11 +29,11 @@
   users.users.kiskaadee = {
     isNormalUser = true;
     extraGroups = [
-      "wheel"           # Administrative access (sudo)
-      "docker"          # Container management without sudo
-      "networkmanager"  # Network configuration
-      "lp"              # Printer management
-      "scanner"         # Scanner access
+      "wheel" # Administrative access (sudo)
+      "docker" # Container management without sudo
+      "networkmanager" # Network configuration
+      "lp" # Printer management
+      "scanner" # Scanner access
     ];
   };
 
@@ -64,7 +67,8 @@
     enable = true;
     enableNotifications = true;
     extraArgs = [
-      "--avoid" "^(niri|dms|systemd|sshd)$"
+      "--avoid"
+      "^(niri|dms|systemd|sshd)$"
     ];
   };
 

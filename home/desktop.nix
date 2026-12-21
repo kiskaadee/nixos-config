@@ -133,7 +133,8 @@ in
 
   # Declarative configuration files for Antigravity IDE
   home.file.".antigravity-ide/User/settings.json".source = ./config/antigravity-ide/settings.json;
-  home.file.".antigravity-ide/User/keybindings.json".source = ./config/antigravity-ide/keybindings.json;
+  home.file.".antigravity-ide/User/keybindings.json".source =
+    ./config/antigravity-ide/keybindings.json;
 
   # Systemd user session target for Niri window manager
 
@@ -156,10 +157,30 @@ in
       worker_count = 4;
       index_all_files = true;
       text_extensions = [
-        ".txt" ".md" ".go" ".py" ".js" ".ts"
-        ".jsx" ".tsx" ".json" ".yaml" ".yml"
-        ".toml" ".html" ".css" ".rs" ".c"
-        ".cpp" ".h" ".java" ".rb" ".php" ".sh" ".nix" ".kdl"
+        ".txt"
+        ".md"
+        ".go"
+        ".py"
+        ".js"
+        ".ts"
+        ".jsx"
+        ".tsx"
+        ".json"
+        ".yaml"
+        ".yml"
+        ".toml"
+        ".html"
+        ".css"
+        ".rs"
+        ".c"
+        ".cpp"
+        ".h"
+        ".java"
+        ".rb"
+        ".php"
+        ".sh"
+        ".nix"
+        ".kdl"
       ];
       index_paths = [
         {
@@ -168,8 +189,17 @@ in
           exclude_hidden = true;
           extract_exif = true;
           exclude_dirs = [
-            "node_modules" "bower_components" "__pycache__" "site-packages"
-            "venv" ".venv" "target" "dist" "build" "vendor" ".cache"
+            "node_modules"
+            "bower_components"
+            "__pycache__"
+            "site-packages"
+            "venv"
+            ".venv"
+            "target"
+            "dist"
+            "build"
+            "vendor"
+            ".cache"
           ];
         }
         {
@@ -178,9 +208,20 @@ in
           exclude_hidden = true;
           extract_exif = false;
           exclude_dirs = [
-            "node_modules" "bower_components" "__pycache__" "site-packages"
-            "venv" ".venv" "target" "dist" "build" "vendor" ".cache"
-            ".git" ".idea" ".vscode"
+            "node_modules"
+            "bower_components"
+            "__pycache__"
+            "site-packages"
+            "venv"
+            ".venv"
+            "target"
+            "dist"
+            "build"
+            "vendor"
+            ".cache"
+            ".git"
+            ".idea"
+            ".vscode"
           ];
         }
         {
