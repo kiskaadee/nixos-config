@@ -128,6 +128,19 @@
       # --- Linting, Formatting & Static Analysis Checks ---
       # Executed via `nix flake check` or `nix build .#checks.<system>.<check>`
       checks.${system} = {
+        # Nix formatting check via nixfmt (excluding generated hardware scans)
+        nixfmt =
+          pkgs.runCommand "check-nixfmt"
+            {
+              nativeBuildInputs = [ pkgs.nixfmt ];
+            }
+            ''
+              echo "❄️ [Nixfmt] Checking Nix formatting..."
+              find ${self} -type f -name "*.nix" ! -name "hardware-configuration.nix" -exec nixfmt --check {} +
+              echo "✅ [Nixfmt] All Nix files properly formatted!"
+              touch $out
+            '';
+
         # Shell script linting via ShellCheck
         shellcheck =
           pkgs.runCommand "check-shellcheck"
@@ -349,10 +362,16 @@
           '';
       };
 
+      # Official Nix formatter (`nix fmt`), excluding generated hardware scans
+      formatter.${system} = pkgs.nixfmt-tree.override {
+        settings.formatter.nixfmt.excludes = [ "system/hosts/*/hardware-configuration.nix" ];
+      };
+
       # Declarative dev shell for editing the configuration repository
       devShells.${system} = {
         default = pkgs.mkShell {
           packages = with pkgs; [
+            nixfmt
             shellcheck
             luaPackages.luacheck
             ruff

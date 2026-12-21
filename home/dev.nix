@@ -183,6 +183,7 @@ in
     # Language Servers, Linters & Diagnostics (Zed, Neovim, General)
     nil
     nixd
+    nixfmt
     jdt-language-server
     typescript-language-server
     lua-language-server
