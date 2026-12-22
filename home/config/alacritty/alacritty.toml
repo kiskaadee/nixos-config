@@ -7,19 +7,19 @@ import = [
 size = 11.0
 
 [font.normal]
-family = "FiraCode Nerd Font"
+family = "RobotoMono Nerd Font"
 style = "Regular"
 
 [font.bold]
-family = "FiraCode Nerd Font"
+family = "RobotoMono Nerd Font"
 style = "Bold"
 
 [font.italic]
-family = "FiraCode Nerd Font"
+family = "RobotoMono Nerd Font"
 style = "Italic"
 
 [font.bold_italic]
-family = "FiraCode Nerd Font"
+family = "RobotoMono Nerd Font"
 style = "Bold Italic"
 
 [window]

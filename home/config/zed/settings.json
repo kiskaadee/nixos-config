@@ -29,6 +29,7 @@
   "unnecessary_code_fade": 0.3,
   "hide_mouse": "on_typing",
   "cursor_shape": "underline",
+  "ui_font_family": "Open Sans",
   "buffer_font_family": "RobotoMono Nerd Font",
   "cli_default_open_behavior": "new_window",
   "use_system_prompts": false,

@@ -66,6 +66,7 @@
 
   # System-wide typography & fonts
   fonts.packages = with pkgs; [
+    open-sans
     inter
     nerd-fonts.fira-code
     nerd-fonts.jetbrains-mono
@@ -75,8 +76,8 @@
   fonts.fontconfig = {
     enable = true;
     defaultFonts = {
-      monospace = [ "Fira Code" ];
-      sansSerif = [ "Inter" ];
+      monospace = [ "RobotoMono Nerd Font" ];
+      sansSerif = [ "Open Sans" ];
     };
   };
 
