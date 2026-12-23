@@ -226,6 +226,12 @@
           assert lib.assertMsg (
             desktopCfg.fileSystems."/".device == "/dev/mapper/nixos_vg-root"
           ) "desktop root filesystem must use /dev/mapper/nixos_vg-root";
+          assert lib.assertMsg (
+            !(laptopCfg.home-manager.users.kiskaadee.systemd.user.timers ? corazoncp-drive-sync)
+          ) "corazoncp-drive-sync timer must not be defined on laptop";
+          assert lib.assertMsg (
+            desktopCfg.home-manager.users.kiskaadee.systemd.user.timers ? corazoncp-drive-sync
+          ) "corazoncp-drive-sync timer must be defined on desktop";
           pkgs.runCommand "check-host-contracts" { } ''
             echo "🖥️ [Host Contracts] Verifying laptop vs desktop SSH scoping..."
             for h in "Host server-remote"; do

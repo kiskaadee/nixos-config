@@ -1,7 +1,13 @@
 # 🛠️ Developer Environment, Toolchains & Neovim
 # Compilers, SDKs, language servers, API testing tools, and modular Neovim configuration.
 
-{ inputs, pkgs, ... }:
+{
+  inputs,
+  lib,
+  pkgs,
+  hostName ? "laptop",
+  ...
+}:
 
 let
   symposium = pkgs.stdenv.mkDerivation rec {
@@ -274,17 +280,19 @@ in
     };
   };
 
-  systemd.user.timers.corazoncp-drive-sync = {
-    Unit = {
-      Description = "Poll corazoncp shared Google Drive every 15 minutes";
-    };
-    Timer = {
-      OnBootSec = "2m";
-      OnUnitActiveSec = "15m";
-      Persistent = true;
-    };
-    Install = {
-      WantedBy = [ "timers.target" ];
+  systemd.user.timers = lib.optionalAttrs (hostName == "desktop") {
+    corazoncp-drive-sync = {
+      Unit = {
+        Description = "Poll corazoncp shared Google Drive every 3 minutes";
+      };
+      Timer = {
+        OnBootSec = "2m";
+        OnUnitActiveSec = "3m";
+        Persistent = true;
+      };
+      Install = {
+        WantedBy = [ "timers.target" ];
+      };
     };
   };
 }
