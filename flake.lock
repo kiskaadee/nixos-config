@@ -141,11 +141,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1798261483,
-        "narHash": "sha256-WgFQGMg7/LntsWvSoeLH3Cwyg+ynEN8PSrttsYWO/o0=",
+        "lastModified": 1798302486,
+        "narHash": "sha256-ZQ/jAv2xTBwWMJxLynKS+HyaM9vLhNidrJopx1/UHAM=",
         "owner": "kiskaadee",
         "repo": "ddns-monitor",
-        "rev": "cb81ff7c61abc79a50c77ae0d4949196e1a09c76",
+        "rev": "4a3c72c279cc4b61301ba3ee08f16d127225e0db",
         "type": "github"
       },
       "original": {
