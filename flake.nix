@@ -53,6 +53,12 @@
       url = "github:kiskaadee/new-repo";
       flake = false;
     };
+
+    # ddns-monitor - Automated WAN IP monitor and Cloudflare DNS updater (desktop only)
+    ddns-monitor = {
+      url = "github:kiskaadee/ddns-monitor";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   # --- System Outputs ---
@@ -232,6 +238,36 @@
           assert lib.assertMsg (
             desktopCfg.home-manager.users.kiskaadee.systemd.user.timers ? corazoncp-drive-sync
           ) "corazoncp-drive-sync timer must be defined on desktop";
+          assert lib.assertMsg (
+            laptopCfg.users.users.kiskaadee.linger != true
+          ) "kiskaadee linger must not be enabled on laptop";
+          assert lib.assertMsg (
+            desktopCfg.users.users.kiskaadee.linger == true
+          ) "kiskaadee linger must be true on desktop";
+          assert lib.assertMsg (
+            !(laptopCfg.home-manager.users.kiskaadee.systemd.user.services ? ddns-monitor)
+          ) "ddns-monitor service must not be defined on laptop";
+          assert lib.assertMsg (
+            desktopCfg.home-manager.users.kiskaadee.systemd.user.services ? ddns-monitor
+          ) "ddns-monitor service must be defined on desktop";
+          assert lib.assertMsg (
+            !(laptopCfg.home-manager.users.kiskaadee.systemd.user.timers ? ddns-monitor)
+          ) "ddns-monitor timer must not be defined on laptop";
+          assert lib.assertMsg (
+            desktopCfg.home-manager.users.kiskaadee.systemd.user.timers ? ddns-monitor
+          ) "ddns-monitor timer must be defined on desktop";
+          assert lib.assertMsg (
+            !(laptopCfg.home-manager.users.kiskaadee.systemd.user.services ? ddns-monitor-check)
+          ) "ddns-monitor-check service must not be defined on laptop";
+          assert lib.assertMsg (
+            desktopCfg.home-manager.users.kiskaadee.systemd.user.services ? ddns-monitor-check
+          ) "ddns-monitor-check service must be defined on desktop";
+          assert lib.assertMsg (
+            !(laptopCfg.home-manager.users.kiskaadee.systemd.user.timers ? ddns-monitor-check)
+          ) "ddns-monitor-check timer must not be defined on laptop";
+          assert lib.assertMsg (
+            desktopCfg.home-manager.users.kiskaadee.systemd.user.timers ? ddns-monitor-check
+          ) "ddns-monitor-check timer must be defined on desktop";
           pkgs.runCommand "check-host-contracts" { } ''
             echo "🖥️ [Host Contracts] Verifying laptop vs desktop SSH scoping..."
             for h in "Host server-remote"; do

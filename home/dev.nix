@@ -252,33 +252,96 @@ in
   ];
 
   # Background two-way sync for corazoncp shared Google Drive repository
-  systemd.user.services.corazoncp-drive-sync = {
-    Unit = {
-      Description = "Two-way sync between corazoncp/drive and Google Drive";
-      After = [
-        "network-online.target"
-        "graphical-session.target"
-      ];
-      Wants = [ "network-online.target" ];
+  systemd.user.services = {
+    corazoncp-drive-sync = {
+      Unit = {
+        Description = "Two-way sync between corazoncp/drive and Google Drive";
+        After = [
+          "network-online.target"
+          "graphical-session.target"
+        ];
+        Wants = [ "network-online.target" ];
+      };
+      Service = {
+        Type = "oneshot";
+        ExecStart = "${pkgs.bash}/bin/bash /home/kiskaadee/Projects/active/corazoncp/drive/sync-drive.sh";
+        Environment = [
+          "PATH=${
+            pkgs.lib.makeBinPath [
+              pkgs.rclone
+              pkgs.git
+              pkgs.openssh
+              pkgs.libnotify
+              pkgs.util-linux
+              pkgs.findutils
+              pkgs.coreutils
+            ]
+          }"
+        ];
+      };
     };
-    Service = {
-      Type = "oneshot";
-      ExecStart = "${pkgs.bash}/bin/bash /home/kiskaadee/Projects/active/corazoncp/drive/sync-drive.sh";
-      Environment = [
-        "PATH=${
-          pkgs.lib.makeBinPath [
-            pkgs.rclone
-            pkgs.git
-            pkgs.openssh
-            pkgs.libnotify
-            pkgs.util-linux
-            pkgs.findutils
-            pkgs.coreutils
-          ]
-        }"
+  }
+  // lib.optionalAttrs (hostName == "desktop") (
+    let
+      ddnsMonitorPkg = inputs.ddns-monitor.packages.${pkgs.stdenv.hostPlatform.system}.default;
+      cfCredentialsCmd = [
+        "${pkgs.sops}/bin/sops"
+        "-d"
+        "--extract"
+        "[\"cloudflare\"][\"api_token\"]"
+        "/home/kiskaadee/Config/secrets.yaml"
       ];
-    };
-  };
+      ddnsMonitorConfig = (pkgs.formats.toml { }).generate "ddns-monitor-config.toml" {
+        ip_providers = {
+          urls = [
+            "https://api.ipify.org"
+            "https://ifconfig.me/ip"
+            "https://icanhazip.com"
+          ];
+          timeout_secs = 5;
+        };
+        subscribers =
+          map
+            (domain: {
+              provider = "cloudflare";
+              inherit domain;
+              zone = "roadtotech.me";
+              credentials_command = cfCredentialsCmd;
+            })
+            [
+              "roadtotech.me"
+              "mail.roadtotech.me"
+              "ssh.roadtotech.me"
+            ];
+      };
+    in
+    {
+      ddns-monitor = {
+        Unit = {
+          Description = "DDNS WAN IP monitor and Cloudflare updater";
+        };
+        Service = {
+          Type = "oneshot";
+          StateDirectory = "ddns-monitor";
+          TimeoutStartSec = 60;
+          SuccessExitStatus = [ 75 ];
+          ExecStart = "${ddnsMonitorPkg}/bin/ddns-monitor --config ${ddnsMonitorConfig}";
+        };
+      };
+      ddns-monitor-check = {
+        Unit = {
+          Description = "Daily DDNS credential and Cloudflare record dry-run check";
+        };
+        Service = {
+          Type = "oneshot";
+          StateDirectory = "ddns-monitor";
+          TimeoutStartSec = 60;
+          SuccessExitStatus = [ 75 ];
+          ExecStart = "${ddnsMonitorPkg}/bin/ddns-monitor --check --config ${ddnsMonitorConfig}";
+        };
+      };
+    }
+  );
 
   systemd.user.timers = lib.optionalAttrs (hostName == "desktop") {
     corazoncp-drive-sync = {
@@ -288,6 +351,32 @@ in
       Timer = {
         OnBootSec = "2m";
         OnUnitActiveSec = "3m";
+        Persistent = true;
+      };
+      Install = {
+        WantedBy = [ "timers.target" ];
+      };
+    };
+    ddns-monitor = {
+      Unit = {
+        Description = "Run ddns-monitor every 30 minutes";
+      };
+      Timer = {
+        OnBootSec = "2m";
+        OnUnitActiveSec = "30m";
+        Persistent = true;
+      };
+      Install = {
+        WantedBy = [ "timers.target" ];
+      };
+    };
+    ddns-monitor-check = {
+      Unit = {
+        Description = "Run ddns-monitor --check daily";
+      };
+      Timer = {
+        OnCalendar = "daily";
+        RandomizedDelaySec = "15m";
         Persistent = true;
       };
       Install = {

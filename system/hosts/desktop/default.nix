@@ -14,6 +14,9 @@
   # Host identity
   networking.hostName = "desktop";
 
+  # Keep user systemd instance running without interactive login (for unattended ddns-monitor timers)
+  users.users.kiskaadee.linger = true;
+
   # AMD Radeon 780M (amdgpu) hardware graphics acceleration (Mesa / Vulkan)
   hardware.graphics = {
     enable = true;
