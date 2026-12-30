@@ -268,6 +268,22 @@
           assert lib.assertMsg (
             desktopCfg.home-manager.users.kiskaadee.systemd.user.timers ? ddns-monitor-check
           ) "ddns-monitor-check timer must be defined on desktop";
+          assert lib.assertMsg (
+            !(laptopCfg.home-manager.users.kiskaadee.systemd.user.services ? "ddns-monitor-notify-failure@")
+          ) "ddns-monitor-notify-failure@ service must not be defined on laptop";
+          assert lib.assertMsg (
+            desktopCfg.home-manager.users.kiskaadee.systemd.user.services ? "ddns-monitor-notify-failure@"
+          ) "ddns-monitor-notify-failure@ service must be defined on desktop";
+          assert lib.assertMsg (
+            desktopCfg.home-manager.users.kiskaadee.systemd.user.services.ddns-monitor.Unit.OnFailure == [
+              "ddns-monitor-notify-failure@%N.service"
+            ]
+          ) "ddns-monitor service must trigger ddns-monitor-notify-failure@%N.service OnFailure";
+          assert lib.assertMsg (
+            desktopCfg.home-manager.users.kiskaadee.systemd.user.services.ddns-monitor-check.Unit.OnFailure == [
+              "ddns-monitor-notify-failure@%N.service"
+            ]
+          ) "ddns-monitor-check service must trigger ddns-monitor-notify-failure@%N.service OnFailure";
           pkgs.runCommand "check-host-contracts" { } ''
             echo "🖥️ [Host Contracts] Verifying laptop vs desktop SSH scoping..."
             for h in "Host server-remote"; do

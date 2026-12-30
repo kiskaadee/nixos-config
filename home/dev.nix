@@ -291,6 +291,27 @@ in
         "[\"cloudflare\"][\"api_token\"]"
         "/home/kiskaadee/Config/secrets.yaml"
       ];
+      ddnsNotifyUpdate = pkgs.writeShellApplication {
+        name = "ddns-monitor-notify-update";
+        runtimeInputs = [ pkgs.libnotify ];
+        text = ''
+          notify-send -u normal -a "ddns-monitor" \
+            "WAN IP rotated" \
+            "Updated ''${DDNS_SUBSCRIBER_COUNT:-?} DNS record(s) to ''${DDNS_NEW_IP:-unknown}." \
+            || true
+        '';
+      };
+      ddnsNotifyFailure = pkgs.writeShellApplication {
+        name = "ddns-monitor-notify-failure";
+        runtimeInputs = [ pkgs.libnotify ];
+        text = ''
+          unit="''${1:-ddns-monitor}"
+          notify-send -u critical -a "ddns-monitor" \
+            "DDNS monitor failed" \
+            "''${unit}.service failed. Inspect: journalctl --user -u ''${unit}.service -n 30" \
+            || true
+        '';
+      };
       ddnsMonitorConfig = (pkgs.formats.toml { }).generate "ddns-monitor-config.toml" {
         ip_providers = {
           urls = [
@@ -300,6 +321,7 @@ in
           ];
           timeout_secs = 5;
         };
+        on_update_command = [ "${ddnsNotifyUpdate}/bin/ddns-monitor-notify-update" ];
         subscribers =
           map
             (domain: {
@@ -319,6 +341,7 @@ in
       ddns-monitor = {
         Unit = {
           Description = "DDNS WAN IP monitor and Cloudflare updater";
+          OnFailure = [ "ddns-monitor-notify-failure@%N.service" ];
         };
         Service = {
           Type = "oneshot";
@@ -331,6 +354,7 @@ in
       ddns-monitor-check = {
         Unit = {
           Description = "Daily DDNS credential and Cloudflare record dry-run check";
+          OnFailure = [ "ddns-monitor-notify-failure@%N.service" ];
         };
         Service = {
           Type = "oneshot";
@@ -338,6 +362,15 @@ in
           TimeoutStartSec = 60;
           SuccessExitStatus = [ 75 ];
           ExecStart = "${ddnsMonitorPkg}/bin/ddns-monitor --check --config ${ddnsMonitorConfig}";
+        };
+      };
+      "ddns-monitor-notify-failure@" = {
+        Unit = {
+          Description = "Notify desktop on %i failure";
+        };
+        Service = {
+          Type = "oneshot";
+          ExecStart = "${ddnsNotifyFailure}/bin/ddns-monitor-notify-failure %i";
         };
       };
     }
