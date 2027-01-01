@@ -93,6 +93,11 @@ nix build .#nixosConfigurations.desktop.config.system.build.toplevel --no-link
 - Do not update unrelated flake inputs or regenerate `flake.lock` for feature changes.
 - Pin `inputs.nixpkgs.follows = "nixpkgs"` on new flake inputs whenever applicable.
 
+### 9. Embedded vs. Extracted Shell Scripts
+- **Extract to a `.sh` file** when a script has real control flow (loops, traps, functions, mocks), non-trivial Bash parameter expansion (`''${...}`), or benefits from editor syntax highlighting and `shellcheck` coverage.
+- **Keep inline in `'' ... ''`** for 1–5 line packaging or activation glue (`installPhase`, `ln -s`, `exec`, short `home.activation` hooks, tiny `writeShellApplication` wrappers) tightly coupled to Nix interpolations.
+- **Pure-Bash plumbing**: Pass Nix values to extracted `.sh` scripts via `pkgs.runCommand` environment variables (guarded with `${VAR:?}`) or positional arguments (`lib.escapeShellArgs` → `"$@"`). Never use `substituteAll` or `@placeholder@` templating in `.sh` files.
+
 ---
 
 ## Risk Classification Framework
@@ -155,6 +160,7 @@ REQUEST
 | `system/*` | `laptop`, `desktop` | `nix flake check`<br>`nix build .#nixosConfigurations.laptop.config.system.build.toplevel --no-link`<br>`nix build .#nixosConfigurations.desktop.config.system.build.toplevel --no-link` |
 | `home/*` | `laptop`, `desktop` | `nix flake check`<br>`nix build .#nixosConfigurations.laptop.config.system.build.toplevel --no-link`<br>`nix build .#nixosConfigurations.desktop.config.system.build.toplevel --no-link` |
 | `flake.nix` / `flake.lock` | `laptop`, `desktop` | `nix flake check`<br>`nix build .#nixosConfigurations.laptop.config.system.build.toplevel --no-link`<br>`nix build .#nixosConfigurations.desktop.config.system.build.toplevel --no-link` |
+| `checks.nix` / `scripts/checks/*` | `laptop`, `desktop` | `nix flake check`<br>`nix build .#nixosConfigurations.laptop.config.system.build.toplevel --no-link`<br>`nix build .#nixosConfigurations.desktop.config.system.build.toplevel --no-link` |
 
 ---
 

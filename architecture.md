@@ -18,7 +18,8 @@ This repository manages a purely declarative NixOS and Home Manager flake config
 
 ```text
 Config/
-├── flake.nix                   # Flake inputs, checks, devShell, and composition root (laptop, desktop)
+├── flake.nix                   # Flake inputs, devShell, formatter, and composition root (laptop, desktop)
+├── checks.nix                  # Sandbox flake checks (linters, host contracts, tmux, niri, CLI help)
 ├── flake.lock                  # Pinned dependency revisions
 ├── .sops.yaml                  # SOPS age recipient rules (*laptop)
 ├── secrets.yaml                # Encrypted workstation operator secrets
@@ -45,7 +46,8 @@ Config/
 │   └── shell/                  # Modular bash source scripts (git, interactive, jump, quicklinks, secrets, todo, wayland)
 │
 ├── scripts/
-│   └── test                    # Unified local QA runner (nix flake check -L, plus optional --build host dry-builds)
+│   ├── test                    # Unified local QA runner (nix flake check -L, plus optional --build host dry-builds)
+│   └── checks/                 # Extracted Bash scripts for flake checks (host-contracts.sh, tmux-conf.sh, cli-help.sh)
 │
 └── docs/                       # Operational workflows and maintenance runbooks
 ```
@@ -61,7 +63,8 @@ graph TD
     FLAKE["flake.nix (Composition Root)"]
     FLAKE --> LAPTOP["nixosConfigurations.laptop"]
     FLAKE --> DESKTOP["nixosConfigurations.desktop"]
-    FLAKE --> CHECKS["checks.x86_64-linux (9 checks)"]
+    FLAKE --> CHECKS["checks.nix (10 checks)"]
+    CHECKS --> CHKSCR["scripts/checks/ (Bash checks)"]
     FLAKE --> DEVSHELL["devShells.x86_64-linux.default"]
 
     LAPTOP --> LAPHOST["system/hosts/laptop/"]
@@ -90,8 +93,8 @@ graph TD
 - `laptop` and `desktop` are composed via the shared `mkWorkstation` helper targeting `x86_64-linux` with `specialArgs = { inherit inputs; }`, external NixOS modules `dank-greeter` and `dankcalendar`, and Home Manager (`useGlobalPkgs = true`, `useUserPackages = true`, `backupFileExtension = "backup"`, `overwriteBackup = true`) importing `./home` and `inputs.danksearch.homeModules.default`.
 - They differ in root system module (`./system/hosts/laptop` vs `./system/hosts/desktop`) and `home-manager.extraSpecialArgs.hostName` (`"laptop"` vs `"desktop"`).
 
-### Static Checks & DevShell (`flake.nix:outputs.checks` & `devShells`)
-- `checks.x86_64-linux` runs 9 sandbox derivations validating `${self}`: `shellcheck` (`*.sh`, `scripts/test`, and `.githooks/pre-commit`, `-s bash`), `luacheck` (`home/config/nvim --globals vim`), `ruff-lint`, `ruff-format`, `pyright`, `host-contracts` (`laptop` vs `desktop` SSH/GPU/LVM invariants), `tmux-conf` (isolated `tmux source-file` binding/option check), `niri-kdl` (`niri validate`), and `cli-help` (verifies `-h`/`--help` contracts for all 7 custom CLI wrappers).
+### Static Checks & DevShell (`checks.nix`, `flake.nix:outputs.devShells`)
+- `checks.x86_64-linux` (defined in `checks.nix`, imported by `flake.nix`) runs sandbox derivations validating `${self}`: `nixfmt`, `shellcheck` (`*.sh` incl. `scripts/checks/*.sh`, `scripts/test`, and `.githooks/pre-commit`, `-s bash`), `luacheck` (`home/config/nvim --globals vim`), `ruff-lint`, `ruff-format`, `pyright`, `host-contracts` (`scripts/checks/host-contracts.sh` + Nix assertions), `tmux-conf` (`scripts/checks/tmux-conf.sh`), `niri-kdl` (`niri validate`), and `cli-help` (`scripts/checks/cli-help.sh`).
 - `devShells.x86_64-linux.default` provides `shellcheck`, `luaPackages.luacheck`, `ruff`, and `pyright`.
 - [`scripts/test`](scripts/test) runs `nix flake check -L` and supports `--build` to also dry-build both `laptop` and `desktop` NixOS toplevel derivations.
 
@@ -99,9 +102,9 @@ graph TD
 
 ## Layer Responsibilities
 
-### 1. `flake.nix`
-- **Role**: Sole public composition root declaring external flake inputs and wiring `system/` and `home/` into `laptop` and `desktop` host targets alongside sandbox checks.
-- **Rule**: Contains only inputs, check/devShell definitions, and host output wiring. No inline user packages or machine-specific service options.
+### 1. `flake.nix` & `checks.nix`
+- **Role**: `flake.nix` is the sole public composition root declaring external flake inputs and wiring `system/`, `home/`, and `checks.nix` into `laptop` and `desktop` host targets alongside devShell/formatter outputs. `checks.nix` defines sandbox checks and delegates non-trivial Bash checks to `scripts/checks/*.sh`.
+- **Rule**: `flake.nix` contains only inputs, devShell/formatter definitions, and host/check wiring. No inline user packages, machine-specific service options, or multi-line Bash check bodies.
 
 ### 2. `system/` (Machine Privileged Layer)
 - **Role**: Contains all machine-level declarations requiring root privileges, supplying shared modules composed by per-host entrypoints under `system/hosts/`.
@@ -138,7 +141,7 @@ graph TD
 | **Static Application Dotfiles** | [`home/config/`](home/config/) | Application configs linked into `$HOME` / `$HOME/.config/`. |
 | **Standalone Scripts** | [`home/scripts/`](home/scripts/) | Executable user utility scripts. |
 | **Modular Shell Helpers** | [`home/shell/`](home/shell/) | Discrete `.sh` files inlined into `.bashrc`. |
-| **Repo QA & Verification** | [`scripts/`](scripts/) | Repository-level test and static-analysis runners (`scripts/test`). |
+| **Repo QA & Verification** | [`scripts/`](scripts/), [`checks.nix`](checks.nix) | Flake check definitions (`checks.nix`), extracted check scripts (`scripts/checks/`), and local runners (`scripts/test`). |
 | **Workstation Secrets** | [`secrets.yaml`](secrets.yaml) | SOPS-encrypted YAML file decrypted in memory on demand (never plaintext). |
 
 ---
@@ -163,7 +166,7 @@ graph TD
 
 - **Host System Activation (`system/`)**: Modifies UEFI NVRAM (`systemd-boot`), mounts hardware UUID/LVM filesystems, opens SSH (port 22) and Avahi mDNS firewall ports, activates `zramSwap`, and runs privileged daemons (PipeWire, Bluetooth, CUPS, SANE, UDisks2, GVfs, Docker, EarlyOOM, ClamAV database updater, `greetd`, `dux-shell`, `dank-calendar`).
 - **User Environment & Background Services (`home/`)**: Symlinks dotfiles (backing up and overwriting `.backup` conflicts), runs DankSearch on loopback `127.0.0.1:43654`, runs the persistent 15-minute `corazoncp-drive-sync` user timer, auto-updates `tealdeer` caches, and provides interactive CLI utilities performing on-demand SOPS decryption, Whisper model downloads, Wayland screen capture/clipboard writes, and Git/Tmux automation.
-- **Verification & Build Store (`flake.nix`, `scripts/test`)**: Realizes linters and sandbox check derivations into the Nix store without mutating repository source files.
+- **Verification & Build Store (`flake.nix`, `checks.nix`, `scripts/checks/`, `scripts/test`)**: Realizes linters and sandbox check derivations into the Nix store without mutating repository source files.
 
 ---
 
