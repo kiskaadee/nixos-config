@@ -2,6 +2,7 @@
 # Bash aliases, modular shell scripts, Git, Delta, Gh, Direnv, SSH client, Tmux, Starship, and Fastfetch.
 
 {
+  config,
   inputs,
   lib,
   pkgs,
@@ -97,6 +98,13 @@ let
       img2pdf
     ];
     text = builtins.readFile ./scripts/paperctl.sh;
+  };
+
+  # Hermetic atomic installer for ~/.ssh/config (user-owned 0600 regular file)
+  installSshConfig = pkgs.writeShellApplication {
+    name = "install-ssh-config";
+    runtimeInputs = [ pkgs.coreutils ];
+    text = builtins.readFile ./activation/install-ssh-config.sh;
   };
 in
 {
@@ -368,4 +376,12 @@ in
   # Link fastfetch config
   home.file.".config/fastfetch/config.jsonc".source = ./config/fastfetch/config.jsonc;
 
+  home.file.".ssh/config".enable = false;
+  # Why: materialize ~/.ssh/config as a user-owned 0600 regular file rather than
+  # a /nix/store symlink so OpenSSH accepts it inside user-namespace sandboxes
+  # (where unmapped root appears as nobody:nogroup). Ordered after linkGeneration
+  # so Home Manager removes any previous managed symlink first.
+  home.activation.installSshConfig = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    run ${installSshConfig}/bin/install-ssh-config "${config.home.file.".ssh/config".source}"
+  '';
 }

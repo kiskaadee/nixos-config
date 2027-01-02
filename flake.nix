@@ -95,8 +95,7 @@
               home-manager.useGlobalPkgs = true;
               home-manager.useUserPackages = true;
               home-manager.backupFileExtension = "backup";
-              # ~/.ssh/config is kept as a user-owned regular file (see the
-              # de-symlink workaround), so HM hits an occupied .backup path.
+              # Overwrite existing .backup files cleanly on Home Manager activation
               home-manager.overwriteBackup = true;
               home-manager.extraSpecialArgs = { inherit inputs hostName; };
               home-manager.users.kiskaadee = {
@@ -133,6 +132,7 @@
           lib
           nixosConfigurations
           ;
+        hmLib = home-manager.lib;
       };
 
       # Official Nix formatter (`nix fmt`), excluding generated hardware scans
