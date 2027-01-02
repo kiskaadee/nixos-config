@@ -40,7 +40,7 @@ assert_no_temp_files() {
   local ssh_dir="$1"
   local label="$2"
   local leftovers
-  leftovers="$(find "$ssh_dir" -maxdepth 1 -name '.config.*' -print)"
+  leftovers="$(find "$ssh_dir" -mindepth 1 -maxdepth 1 ! -name 'config' -print)"
   if [[ -n "$leftovers" ]]; then
     echo "ERROR: [$label] leftover temp files found: $leftovers" >&2
     exit 1
@@ -99,16 +99,33 @@ verify_host_activation() {
     exit 1
   fi
 
-  # 3. Pre-existing directory at $HOME/.ssh/config must fail closed with no leftovers
+  # 3. Pre-existing regular 0644 .ssh/config with stale content
+  local home_regular="$work_dir/${host}-regular"
+  mkdir -p "$home_regular/.ssh"
+  chmod 700 "$home_regular/.ssh"
+  printf 'Host stale\n  HostName 127.0.0.1\n' >"$home_regular/.ssh/config"
+  chmod 644 "$home_regular/.ssh/config"
+  run_activation "$home_regular" "$script_file"
+  assert_materialized_ssh "$home_regular" "$host/regular"
+  if ! cmp -s "$home_fresh/.ssh/config" "$home_regular/.ssh/config"; then
+    echo "ERROR: [$host/regular] materialized config differs from fresh run" >&2
+    exit 1
+  fi
+
+  # 4. Pre-existing directory at $HOME/.ssh/config must fail closed with no leftovers
   local home_dir_target="$work_dir/${host}-dir-target"
   mkdir -p "$home_dir_target/.ssh/config"
   if run_activation "$home_dir_target" "$script_file" >/dev/null 2>&1; then
     echo "ERROR: [$host/dir-target] expected activation to fail when .ssh/config is a directory" >&2
     exit 1
   fi
+  if [[ ! -d "$home_dir_target/.ssh/config" || -L "$home_dir_target/.ssh/config" ]]; then
+    echo "ERROR: [$host/dir-target] pre-existing .ssh/config directory must remain intact" >&2
+    exit 1
+  fi
   assert_no_temp_files "$home_dir_target/.ssh" "$host/dir-target"
 
-  # 4. DRY_RUN=1 on empty $HOME must print planned command and create nothing
+  # 5. DRY_RUN=1 on empty $HOME must print planned command and create nothing
   local home_dry="$work_dir/${host}-dry"
   mkdir -p "$home_dry"
   local dry_out

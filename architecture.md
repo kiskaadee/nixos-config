@@ -76,6 +76,7 @@ graph TD
     LAPTOP --> HOME["home/ (Home Manager User Layer)"]
     DESKTOP --> HOME
 
+    HOME --> HACT["home/activation/ (Activation helpers)"]
     HOME --> HCFG["home/config/ (Dotfiles & nvim Lua)"]
     HOME --> HSCR["home/scripts/ (CLI utilities)"]
     HOME --> HSH["home/shell/ (Bash helpers)"]
@@ -139,6 +140,7 @@ graph TD
 | **GUI Apps & Wayland Utilities** | [`home/desktop.nix`](home/desktop.nix) | Browsers, Zed, Alacritty, clipboard, screen capture tools, DankSearch. |
 | **Compilers, LSPs & Editors** | [`home/dev.nix`](home/dev.nix) | Neovim, toolchains, language servers, AI CLIs, developer utilities, `sops`/`age`/`rbw`. |
 | **Shell, Aliases & Multiplexer** | [`home/shell.nix`](home/shell.nix) | Bash, Tmux, Starship, Fastfetch, Git, Direnv, SSH client config. |
+| **Activation Helpers** | [`home/activation/`](home/activation/) | Executable Bash helpers invoked by `home.activation` hooks (e.g. `install-ssh-config.sh`). |
 | **Static Application Dotfiles** | [`home/config/`](home/config/) | Application configs linked into `$HOME` / `$HOME/.config/`. |
 | **Standalone Scripts** | [`home/scripts/`](home/scripts/) | Executable user utility scripts. |
 | **Modular Shell Helpers** | [`home/shell/`](home/shell/) | Discrete `.sh` files inlined into `.bashrc`. |

@@ -101,15 +101,24 @@
         lib.any (f: f.enable && (f.target == ".ssh/config" || f.target == ".ssh")) (
           lib.attrValues hmCfg.home.file
         );
+      # Why: in an acyclic DAG, a causal path linkGeneration ->* installSshConfig
+      # exists iff adding the reverse edge produces a cycle; index comparison alone
+      # can pass on incidental topoSort tie-breaking.
       installSshRunsAfterLinkGen =
         hmCfg:
         let
-          sorted = hmLib.hm.dag.topoSort hmCfg.home.activation;
-          names = map (x: x.name) sorted.result;
-          linkIdx = lib.lists.findFirstIndex (n: n == "linkGeneration") (-1) names;
-          sshIdx = lib.lists.findFirstIndex (n: n == "installSshConfig") (-1) names;
+          dag = hmCfg.home.activation;
+          sorted = hmLib.hm.dag.topoSort dag;
+          reversed = hmLib.hm.dag.topoSort (
+            dag
+            // {
+              linkGeneration = dag.linkGeneration // {
+                after = (dag.linkGeneration.after or [ ]) ++ [ "installSshConfig" ];
+              };
+            }
+          );
         in
-        sorted ? result && linkIdx >= 0 && sshIdx > linkIdx;
+        (sorted ? result) && (dag ? linkGeneration) && (dag ? installSshConfig) && !(reversed ? result);
     in
     assert lib.assertMsg (
       laptopCfg.networking.hostName == "laptop"
