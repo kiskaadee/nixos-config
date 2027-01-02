@@ -50,6 +50,9 @@ services.openssh = {
 
 SSH client connections are declaratively managed by Home Manager in [`home/shell.nix`](../home/shell.nix) with `enableDefaultConfig = false` and keepalive defaults (`ServerAliveInterval = 15`, `ServerAliveCountMax = 3`).
 
+> [!NOTE]
+> `~/.ssh/config` is materialized atomically as a user-owned `0600` regular file on activation (`home.activation.installSshConfig` via [`home/activation/install-ssh-config.sh`](../home/activation/install-ssh-config.sh)) rather than a `/nix/store` symlink so OpenSSH accepts it inside user-namespace sandboxes. It is overwritten on every `nixos-rebuild switch`; manual edits are not preserved.
+
 ### Defined Host Blocks
 | Host Alias | Destination | Port | User | Scope / Use Case |
 | :--- | :--- | :--- | :--- | :--- |

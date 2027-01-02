@@ -56,7 +56,7 @@ sudo nixos-rebuild switch --flake .#$(hostname)
 
 ## 3. Dotfiles Management Strategy
 
-Dotfiles in this repository are managed through two distinct patterns:
+Dotfiles in this repository are managed through three distinct patterns:
 
 ### Pattern A: Immutable Store Symlinks (`home.file` / `xdg.configFile`)
 Used for applications whose configuration is purely declarative and must never be mutated at runtime by the application:
@@ -85,6 +85,12 @@ These directories are **deliberately unmanaged by Home Manager**. They are modif
 > Reproducibility in this repository means **reproducible declared system state**, not necessarily byte-for-byte reproducible runtime user state. The workstation is **declaratively reproducible, with an explicitly documented desktop bootstrap state**.
 > 
 > A runtime-mutated file must never be converted into a Home Manager-managed store symlink merely because it is important or because tracking it in Git would appear to improve reproducibility. Doing so fights the application's runtime mutation model and causes permission errors or broken symlinks.
+
+### Pattern C: Activation-Materialized Regular Files (`home.activation`)
+Used for declarative files that must exist as user-owned regular files rather than `/nix/store` symlinks (for example, `~/.ssh/config`):
+
+- Declared in [`home/shell.nix`](../home/shell.nix) with `home.file.".ssh/config".enable = false`, then atomically installed as a user-owned `0600` regular file on activation via `home.activation.installSshConfig` and [`home/activation/install-ssh-config.sh`](../home/activation/install-ssh-config.sh) so OpenSSH accepts it inside user-namespace sandboxes (where unmapped root appears as `nobody:nogroup`).
+- Distinct from Pattern B runtime-mutable files: `~/.ssh/config` remains fully declarative and is overwritten on every `nixos-rebuild switch` (manual edits are not preserved).
 
 ---
 

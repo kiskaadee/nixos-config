@@ -6,6 +6,7 @@
   pkgs,
   lib,
   nixosConfigurations,
+  hmLib,
 }:
 {
   # Nix formatting check via nixfmt (excluding generated hardware scans)
@@ -93,12 +94,22 @@
     let
       laptopCfg = nixosConfigurations.laptop.config;
       desktopCfg = nixosConfigurations.desktop.config;
-      laptopSshFile =
-        pkgs.writeText "laptop-ssh-config"
-          laptopCfg.home-manager.users.kiskaadee.home.file.".ssh/config".text;
-      desktopSshFile =
-        pkgs.writeText "desktop-ssh-config"
-          desktopCfg.home-manager.users.kiskaadee.home.file.".ssh/config".text;
+      laptopHm = laptopCfg.home-manager.users.kiskaadee;
+      desktopHm = desktopCfg.home-manager.users.kiskaadee;
+      hasManagedSshTarget =
+        hmCfg:
+        lib.any (f: f.enable && (f.target == ".ssh/config" || f.target == ".ssh")) (
+          lib.attrValues hmCfg.home.file
+        );
+      installSshRunsAfterLinkGen =
+        hmCfg:
+        let
+          sorted = hmLib.hm.dag.topoSort hmCfg.home.activation;
+          names = map (x: x.name) sorted.result;
+          linkIdx = lib.lists.findFirstIndex (n: n == "linkGeneration") (-1) names;
+          sshIdx = lib.lists.findFirstIndex (n: n == "installSshConfig") (-1) names;
+        in
+        sorted ? result && linkIdx >= 0 && sshIdx > linkIdx;
     in
     assert lib.assertMsg (
       laptopCfg.networking.hostName == "laptop"
@@ -165,10 +176,29 @@
         "ddns-monitor-notify-failure@%N.service"
       ]
     ) "ddns-monitor-check service must trigger ddns-monitor-notify-failure@%N.service OnFailure";
+    # Why: ~/.ssh/config must be materialized via home.activation after
+    # linkGeneration so OpenSSH in user-namespace sandboxes doesn't reject
+    # unmapped /nix/store ownership.
+    assert lib.assertMsg (
+      !(hasManagedSshTarget laptopHm)
+    ) "laptop must not manage .ssh or .ssh/config as a Home Manager symlink";
+    assert lib.assertMsg (
+      !(hasManagedSshTarget desktopHm)
+    ) "desktop must not manage .ssh or .ssh/config as a Home Manager symlink";
+    assert lib.assertMsg (
+      laptopHm.home.activation ? installSshConfig
+    ) "laptop must define home.activation.installSshConfig";
+    assert lib.assertMsg (
+      desktopHm.home.activation ? installSshConfig
+    ) "desktop must define home.activation.installSshConfig";
+    assert lib.assertMsg (installSshRunsAfterLinkGen laptopHm)
+      "laptop installSshConfig must run after linkGeneration in an acyclic DAG";
+    assert lib.assertMsg (installSshRunsAfterLinkGen desktopHm)
+      "desktop installSshConfig must run after linkGeneration in an acyclic DAG";
     pkgs.runCommand "check-host-contracts"
       {
-        LAPTOP_SSH_FILE = laptopSshFile;
-        DESKTOP_SSH_FILE = desktopSshFile;
+        LAPTOP_SSH_ACTIVATION = pkgs.writeText "laptop-install-ssh-config.sh" laptopHm.home.activation.installSshConfig.data;
+        DESKTOP_SSH_ACTIVATION = pkgs.writeText "desktop-install-ssh-config.sh" desktopHm.home.activation.installSshConfig.data;
       }
       ''
         bash ${./scripts/checks/host-contracts.sh}
